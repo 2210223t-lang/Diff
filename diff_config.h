@@ -59,10 +59,11 @@ data_type
 struct
 node
 {
-    data_type  data;
-    int    type;
-    node*  left;
-    node* right;
+    data_type data;
+    size_t   order;
+    node*     left;
+    node*    right;
+    int       type;
 };
 
 struct

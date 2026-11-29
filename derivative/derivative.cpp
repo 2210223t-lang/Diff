@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <cstddef>
 #include <stdlib.h>
+#include <sys/types.h>
+#include <math.h>
 
 #include "../utility/mmu.h"
 #include "../debug/log.h"
@@ -9,10 +11,32 @@
 #include "dsl.h"
 
 
+
+static size_t
+count_order ( node* curr, size_t* quantity )
+{
+    assert( curr );
+
+    size_t temp = 0;
+    ( *quantity )++;
+
+    if ( curr->left )
+        temp = 1 + count_order( curr->left, quantity );
+
+    if ( curr->right )
+        temp = fmax( temp, 1 + count_order( curr->right, quantity ) );
+
+    curr->order = temp;
+    return temp;
+}
+
+
 static node*
 get_diff ( diff_man* man, node* curr )
 {
     assert( curr );
+    assert( man );
+    checkptr( man->status, "ignore_diff" );
 
     data_type temp;
 
@@ -23,15 +47,15 @@ get_diff ( diff_man* man, node* curr )
         case OPERATION_CODE:
             switch ( curr->data.opera )//TODO maybe add choosing func by the func pointer?
             {
-                case '+': __ADD( __DL, __DR );
-                case '-': __SUB( __DL, __DR );
-                case '*': __ADD( __MUL( __DL, __CR ), __MUL( __CL, __DR ) );
-                case '/': __DIV( __SUB( __MUL( __DL, __CR ), __MUL( __CL, __DR ) ), __MUL( __CR, __CR ) );
-                case '^': __MUL( __POW( __CL, __CR ),
+                case '+': return __ADD( __DL, __DR );
+                case '-': return __SUB( __DL, __DR );
+                case '*': return __ADD( __MUL( __DL, __CR ), __MUL( __CL, __DR ) );
+                case '/': return __DIV( __SUB( __MUL( __DL, __CR ), __MUL( __CL, __DR ) ), __MUL( __CR, __CR ) );
+                case '^': return __MUL( __POW( __CL, __CR ),
                     __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
-                case LOG_CODE: __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
-                case SIN_CODE: __MUL( __DL, __COS( __CL ) );
-                case COS_CODE: __MUL( __DL, __NEG( __SIN( __CL ) ) );
+                case LOG_CODE: return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
+                case SIN_CODE: return __MUL( __DL, __COS( __CL ) );
+                case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
 
                 default:
                     man->status = false;
@@ -54,10 +78,14 @@ handle_diff ( diff_man* man )
 
     checki( man->status, "ignore_diff" );
 
-    get_diff( man, man->deri.top );
+    man->deri.top = get_diff( man, man->func.top );
 
     if ( man->status )
+    {
         printlg( "Handle diff success exit.\n" );
+        count_order( man->deri.top, &man->deri.quantity );
+        return Success_Diff;
+    }
 
-    return Success_Diff;
+    return Failure_Diff;
 }
