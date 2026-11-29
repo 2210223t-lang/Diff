@@ -110,7 +110,8 @@ get_konst ( diff_man* man, const char** pos, const char* end )
     assert( man );
     checkptr( man->status, "ignore_diff" );
 
-    int result = 0;
+    data_type result;
+    result.konst = 0;
     int sign = 1;
     char* buff;
 
@@ -120,7 +121,7 @@ get_konst ( diff_man* man, const char** pos, const char* end )
         ( *pos )++;
     }
 
-    result = strtod( *pos, &buff ) * sign;
+    result.konst = strtod( *pos, &buff ) * sign;
     *pos = buff;
 
     return NewNode( man, CONST_CODE, result, nullptr, nullptr );
@@ -140,6 +141,8 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
     char opera[ MAX_OPERATOR_LENGTH ] = "";
     int temp = 0;
     int count = 0;
+    data_type opera_hld;
+    opera_hld.opera = 0;
 
     if ( **pos == '(' )
     {
@@ -148,8 +151,8 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
         node* left = read_elem( man, pos, end );
         checkptr( left, "Error: can't read left node" );
 
-        int opera = get_opera_code( pos, end );
-        checkptr( ( opera == Failure_Diff ), "Error: opera code failure" );
+        opera_hld.opera = get_opera_code( pos, end );
+        checkptr( ( opera_hld.opera == Failure_Diff ), "Error: opera code failure" );
 
         node* right = read_elem( man, pos, end );
         checkptr( right, "Error: can't read right node" );
@@ -157,7 +160,7 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
         skip_spaces( pos, end );
         checkptr( ( **pos != ')' ), "Error: invalid formula, check brackets." );
 
-        return NewNode( man, OPERATION_CODE, opera, left, right );
+        return NewNode( man, OPERATION_CODE, opera_hld, left, right );
     }
 
     if ( ( **pos <= '9' && **pos >= '0' ) || **pos == '-' )
@@ -165,8 +168,10 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
 
     if ( isalpha( **pos ) )
     {
-        ( *pos )++;
-        return NewNode( man, VARIABLE_CODE, **pos, nullptr, nullptr );
+        data_type varia_hld;
+        varia_hld.varia = *( ( *pos )++ );
+
+        return NewNode( man, VARIABLE_CODE, varia_hld, nullptr, nullptr );
     }
     return nullptr;
 }
@@ -181,6 +186,8 @@ handle_read ( diff_man* man )
     printf( "Enter file where to read from: " );
     char filename[ PATH_MAX ] = "";
     scanf( "%s", filename );
+
+
 
 
 

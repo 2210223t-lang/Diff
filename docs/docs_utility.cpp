@@ -10,7 +10,8 @@
 bool
 func_seq ( node* curr )
 {
-    if ( curr->type == OPERATION_CODE && ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE || curr->data.opera == DIF_CODE ) )
+    if ( curr->type == OPERATION_CODE && 
+       ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE || curr->data.opera == DIF_CODE ) )
         return true;
 
     return false;
@@ -93,11 +94,10 @@ print_function ( node* curr )
         case VARIABLE_CODE: printdoc( "%c", curr->data.varia );
 
         default:
-            printlg( ERROR_DIFF_END "Error: incorrect data type in %s:%d " ERROR_DIFF_END, __FILE__, __LINE__ );
+            printlg( ERROR_DIFF_END "Error: incorrect data type in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
             return Failure_Diff;
     }
 
-    printdoc( "\\) " );
-
+    printdoc( " \\)" );
     return Success_Diff;
 }

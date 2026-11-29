@@ -55,7 +55,7 @@ find_space ( zone_man* ptr )
         if ( add_zone( ptr ) == Failure_Diff )
             return nullptr;
 
-    return ptr->zones[ ptr->quantity - 1 ].data + ( ptr->zones[ ptr->quantity - 1 ].quantity++ - 1 );
+    return ptr->zones[ ptr->quantity - 1 ].data + ( ptr->zones[ ptr->quantity - 1 ].quantity++ );
 }
 
 
@@ -113,27 +113,15 @@ free_mmu ( diff_man* data )
 
 
 node*
-NewNode ( diff_man* man, int type, int value, node* left, node* right )
+NewNode ( diff_man* man, int type, data_type value, node* left, node* right )
 {
     assert( man );
-
-    if ( !man->status )
-        return nullptr;
+    checkptr( ( ( type == CONST_CODE ) || ( type == VARIABLE_CODE ) || ( type == OPERATION_CODE ) ), "Error: incorrect code" );
+    checkptr( man->status, "ignore_diff" );
 
     node* temp = locate_elem( man );
 
-    *temp = { .type = type, .left = left, .right = right };
-
-    switch( type )
-    {
-        case OPERATION_CODE: temp->data.opera = value;
-        case  VARIABLE_CODE: temp->data.varia = value;
-        case CONST_CODE: temp->data.konst = *( ( float* ) &value );
-
-        default:
-            printlg( ERROR_DIFF_STYLE "Error: incorrect datatype in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
-            return nullptr;
-    }
+    *temp = { .data = value, .type = type, .left = left, .right = right };
 
     return temp;
 }

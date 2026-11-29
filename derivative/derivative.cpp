@@ -18,8 +18,8 @@ get_diff ( diff_man* man, node* curr )
 
     switch ( curr->type )
     {
-        case     CONST_CODE: return NewNode( man, CONST_CODE, 0, 0, 0 );
-        case  VARIABLE_CODE: return NewNode( man, CONST_CODE, 1, 0, 0 );
+        case     CONST_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 0 }, 0, 0 );
+        case  VARIABLE_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 1 }, 0, 0 );
         case OPERATION_CODE:
             switch ( curr->data.opera )//TODO maybe add choosing func by the func pointer?
             {

@@ -12,4 +12,4 @@ int
 init_mmu ( diff_man* data );
 
 node*
-NewNode ( diff_man* man, int type, int value, node* left, node* right );
+NewNode ( diff_man* man, int type, data_type value, node* left, node* right );
