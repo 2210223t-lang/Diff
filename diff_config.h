@@ -35,6 +35,7 @@ operation_codes
     MUL_CODE = '*',
     SUM_CODE = '+',
     DIF_CODE = '-',
+    POW_CODE = '^',
     DIV_CODE = '\\',
 };
 
@@ -99,4 +100,5 @@ diff_man
     tree_diff deri;
     mmu diff_mmu;
     bool status;
+    bool need_docs;
 };

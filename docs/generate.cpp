@@ -16,20 +16,21 @@
 
 
 static FILE* docs_out = 0;
-static char docs_path[ PATH_MAX ] = "docs.tex";
+static char  docs_path[ PATH_MAX ] = "docs.tex";
 static size_t steps_count = 1;
 
 static char start_file[ PATH_MAX ] = "start.txt";
 
-static const size_t max_phrase = 100;
-static const size_t count_phrase = 6;
-static char phrases_stable[ count_phrase ][ max_phrase ] = { //TODO add more phrases
+static const size_t   max_phrase = 100;
+static const size_t count_phrase =   7;
+static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phrases
     "It would be about\n",
     "I don't wanna spend my time on this shit\n",
     "This is a tabular derivative, you can check it in your studentbook\n",
     "So this would be an exercise to solve on your own, i'll just write an answer\n",
     "So now we should take this derivative\n",
     "This episode we should especially pay enough attention.\n",
+    "\n",
 };
 
 
@@ -92,7 +93,7 @@ generate_docs ( bool do_proceed, node* before, node* diff )
 
     printdoc( "\\subsection{ Step: %d }\n", steps_count++ );
 
-    printdoc( "Now we should take the derivative of: " );
+    printdoc( "Now we should take the derivative of: " );//TODO add different descriptions
     print_function( before );
     printdoc( "\n" );
 
