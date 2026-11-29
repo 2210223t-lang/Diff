@@ -9,34 +9,6 @@
 #include "dsl.h"
 
 
-
-static node*
-NewNode ( diff_man* man, int type, int value, node* left, node* right )
-{
-    assert( man );
-
-    if ( !man->status )
-        return nullptr;
-
-    node* temp = locate_elem( man );
-
-    *temp = { .type = type, .left = left, .right = right };
-
-    switch( type )
-    {
-        case OPERATION_CODE: temp->data.opera = value;
-        case  VARIABLE_CODE: temp->data.varia = value;
-        case CONST_CODE: temp->data.konst = *( ( float* ) &value );
-
-        default:
-            printlg( ERROR_DIFF_STYLE "Error: incorrect datatype in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
-            return nullptr;
-    }
-
-    return temp;
-}
-
-
 static node*
 get_diff ( diff_man* man, node* curr )
 {

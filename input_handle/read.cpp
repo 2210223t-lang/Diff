@@ -1,3 +1,5 @@
+#include <cctype>
+#include <climits>
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
@@ -5,6 +7,8 @@
 
 #include "../utility/mmu.h"
 #include "../diff_config.h"
+#include "../debug/log.h"
+#include "../debug/utilities.h"
 
 
 
@@ -17,6 +21,24 @@ skip_spaces( const char** pos, const char* end )
 
     while ( **pos == ' ' && *pos < end )
         ( *pos )++;
+}
+
+
+static int
+string_to_int ( const char* str )
+{
+    assert( str );
+
+    int result = 0;
+
+    while( *str )
+    {
+        result *= CHAR_MAX;
+
+        result += *( str++ );
+    }
+
+    return result;
 }
 
 
@@ -34,20 +56,83 @@ get_opera_code ( const char** pos, const char* end )
 
     switch( **pos )
     {
-        case '+': return SUM_CODE;
-        case '-': return DIF_CODE;
-        case '*': return MUL_CODE;
-        case '/': return DIV_CODE;
-        case '^': return POW_CODE;
+        case '+':
+            ( *pos )++;
+            return SUM_CODE;
+        case '-':
+            ( *pos )++;
+            return DIF_CODE;
+        case '*':
+            ( *pos )++;
+            return MUL_CODE;
+        case '/':
+            ( *pos )++;
+            return DIV_CODE;
+        case '^':
+            ( *pos )++;
+            return POW_CODE;
+
+        default:
+            if ( end - *pos + 1 <= 2 )
+                return Failure_Diff;
+
+            int result = 0;
+
+            if ( !strncmp( *pos, "log", 3 ) )
+                result =  LOG_CODE;
+            else if ( !strncmp( *pos, "cos", 3 ) )
+                result =  COS_CODE;
+            else if ( !strncmp( *pos, "sin", 3 ) )
+                result = SIN_CODE;
+            else if ( !strncmp( *pos, "tan", 3 ) )
+                result = TAN_CODE;
+            else if ( !strncmp( *pos, "ctg", 3 ) )
+                result = CTG_CODE;
+            else
+            {
+                printlg( ERROR_DIFF_STYLE "Error: invalid operation type in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
+                return Failure_Diff;
+            }
+
+            ( *pos ) += 3;
+            return result;
     }
 
 }
 
 
 static node*
-read_elem ( const char** pos, const char* end  )
+get_konst ( diff_man* man, const char** pos, const char* end )
 {
     assert( pos );
+    assert( *pos );
+    assert( end );
+    assert( man );
+    checkptr( man->status, "ignore_diff" );
+
+    int result = 0;
+    int sign = 1;
+    char* buff;
+
+    if ( **pos == '-' )
+    {
+        sign = -1;
+        ( *pos )++;
+    }
+
+    result = strtod( *pos, &buff ) * sign;
+    *pos = buff;
+
+    return NewNode( man, CONST_CODE, result, nullptr, nullptr );
+}
+
+
+static node*
+read_elem ( diff_man* man, const char** pos, const char* end  )
+{
+    assert( pos );
+    assert( man );
+    checkptr( man->status, "ignore_diff" );
 
     skip_spaces( pos, end );
     if ( *pos > end ) return nullptr;
@@ -60,26 +145,43 @@ read_elem ( const char** pos, const char* end  )
     {
         ( *pos )++;
 
-        node* left = read_elem( pos, end );
+        node* left = read_elem( man, pos, end );
+        checkptr( left, "Error: can't read left node" );
 
-        int opera = get_opera( pos, end );
+        int opera = get_opera_code( pos, end );
+        checkptr( ( opera == Failure_Diff ), "Error: opera code failure" );
 
+        node* right = read_elem( man, pos, end );
+        checkptr( right, "Error: can't read right node" );
 
+        skip_spaces( pos, end );
+        checkptr( ( **pos != ')' ), "Error: invalid formula, check brackets." );
+
+        return NewNode( man, OPERATION_CODE, opera, left, right );
     }
 
-    while ( ( ( temp = *( pos++ ) ) != ')' ) && temp !='('   && temp != EOF )
+    if ( ( **pos <= '9' && **pos >= '0' ) || **pos == '-' )
+        return get_konst( man, pos, end );
+
+    if ( isalpha( **pos ) )
     {
-
-
+        ( *pos )++;
+        return NewNode( man, VARIABLE_CODE, **pos, nullptr, nullptr );
     }
-
+    return nullptr;
 }
-//FIXME whole file
 
-static node*
-get_node ( FILE* istream )
+
+int
+handle_read ( diff_man* man )
 {
-    assert( istream );
+    assert( man );
+    checki( man->status, "ignore_diff" );
+
+    printf( "Enter file where to read from: " );
+    char filename[ PATH_MAX ] = "";
+    scanf( "%s", filename );
+
 
 
 }

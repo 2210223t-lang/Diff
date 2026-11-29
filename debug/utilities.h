@@ -10,3 +10,8 @@
                                            printdb( sentence );\
                                            return Failure_Diff;\
                                         }
+
+#define checkptr( condition, sentence ) if ( !condition && !strcmp( sentence, "ignore_diff" ) ) {\
+                                           printdb( sentence );\
+                                           return nullptr;\
+                                        }

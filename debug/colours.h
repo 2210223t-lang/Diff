@@ -1,7 +1,7 @@
 #pragma once
 
 #define ERROR_DIFF_STYLE "<p style = \"color:red\";>=========="
-#define ERROR_DIFF_END "</p>=========="
+#define ERROR_DIFF_END "</p>==========\n\n"
 #define GRN "<p style = \"color:lightgreen\";>"
 #define BLU "<p style = \"color:blue\";>"
 
