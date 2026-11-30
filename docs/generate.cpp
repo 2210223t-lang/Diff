@@ -71,7 +71,7 @@ start_gener ( bool do_proceed )
     checki( docs_out, "Error: can't open docs file" );
 
     int fd_start = open( start_file, O_RDONLY );
-    checki( fd_start, "Error: can't open starting file" );
+    checki( ( fd_start != -1 ) , "Error: can't open starting file" );
 
     char* data = ( char* ) mmap( NULL, Getsize( fd_start ), PROT_READ, MAP_PRIVATE, fd_start, 0 );
 

@@ -5,6 +5,7 @@
 
 #include "log.h"
 
+
 static FILE* logger_stream = stderr; //< Standard stream, which will be used if user didn't used logger_open
 
 
@@ -17,9 +18,15 @@ logger_open ()
 {
     logger_stream = fopen( logger_name, "w" );
 
-    printlg( "<pre>" );
-    return ( logger_stream ) ? 0 : -1;
+    if ( !logger_stream )
+    {
+        fprintf( stderr, "Failed to open logger" );
+        return -1;
+    }
+    fprintf( logger_stream, "<pre>\n\n" );
+    return 0;
 }
+
 
 /**
  * @brief fprintf( logger_stream ) realization

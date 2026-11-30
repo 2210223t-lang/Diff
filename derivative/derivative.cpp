@@ -51,8 +51,12 @@ get_diff ( diff_man* man, node* curr )
                 case '-': return __SUB( __DL, __DR );
                 case '*': return __ADD( __MUL( __DL, __CR ), __MUL( __CL, __DR ) );
                 case '/': return __DIV( __SUB( __MUL( __DL, __CR ), __MUL( __CL, __DR ) ), __MUL( __CR, __CR ) );
-                case '^': return __MUL( __POW( __CL, __CR ),
-                    __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
+                case '^':
+                    if ( __CR->type == CONST_CODE )
+                        return __MUL( __CR, __MUL( __DL, __POW( __CL, __KON( __CR->data.konst - 1 ) ) ) );
+                    else
+                        return __MUL( __POW( __CL, __CR ),
+                               __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
                 case LOG_CODE:
                     if ( curr->left->order == 0 && curr->left->type == CONST_CODE )
                         return __DIV( __DR, __MUL( __CR, __LN( __CL ) ) );

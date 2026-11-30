@@ -1,5 +1,6 @@
 #include <cctype>
 #include <climits>
+#include <cstddef>
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
@@ -19,7 +20,7 @@ skip_spaces( const char** pos, const char* end )
     assert( *pos );
     assert( end );
 
-    while ( **pos == ' ' && *pos < end )
+    while ( *pos < end && **pos == ' '  )
         ( *pos )++;
 }
 
@@ -119,6 +120,11 @@ get_konst ( diff_man* man, const char** pos, const char* end )
     {
         sign = -1;
         ( *pos )++;
+        if ( !( **pos >= '0' && **pos <= '9' ) )
+        {
+            printdb( "Error: incorrect formula" );
+            return nullptr;
+        }
     }
 
     result.konst = strtod( *pos, &buff ) * sign;
@@ -185,7 +191,7 @@ handle_read ( diff_man* man )
 
     printf( "Enter file where to read from: " );
     char filename[ PATH_MAX ] = "";
-    scanf( "%s", filename );
+    scanf( "%127s", filename );
 
 
 

@@ -84,7 +84,12 @@ locate_elem ( diff_man* man )
         man->status = false;
         return nullptr;
     }
-    return find_space( &man->diff_mmu.zone );
+    node* temp = find_space( &man->diff_mmu.zone );
+
+    if ( !temp )
+        man->status = false;
+
+    return temp;
 }
 
 
@@ -113,12 +118,11 @@ free_mmu ( diff_man* data )
 {
     assert( data );
 
-    mmu temp = data->diff_mmu;
+    checki( data->diff_mmu.stat || data->status, "Warning: attempt to free incorrect mmu struct" );
 
-    checki( temp.stat , "Warning: attempt to free incorrect mmu struct" );
+    checki( ( free_zone( &data->diff_mmu.zone ) == Success_Diff ), "Failure: incorrect mmu struct" );
 
-    checki( ( free_zone( &temp.zone ) == Success_Diff ), "Failure: incorrect mmu struct" );
-
+    data->diff_mmu = {};
     return Success_Diff;
 }
 
