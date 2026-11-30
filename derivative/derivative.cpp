@@ -53,7 +53,11 @@ get_diff ( diff_man* man, node* curr )
                 case '/': return __DIV( __SUB( __MUL( __DL, __CR ), __MUL( __CL, __DR ) ), __MUL( __CR, __CR ) );
                 case '^': return __MUL( __POW( __CL, __CR ),
                     __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
-                case LOG_CODE: return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
+                case LOG_CODE:
+                    if ( curr->left->order == 0 && curr->left->type == CONST_CODE )
+                        return __DIV( __DR, __MUL( __CR, __LN( __CL ) ) );
+                    else
+                        return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
                 case SIN_CODE: return __MUL( __DL, __COS( __CL ) );
                 case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
 
@@ -83,6 +87,7 @@ handle_diff ( diff_man* man )
     if ( man->status )
     {
         printlg( "Handle diff success exit.\n" );
+        man->deri.quantity = 0;
         count_order( man->deri.top, &man->deri.quantity );
         return Success_Diff;
     }

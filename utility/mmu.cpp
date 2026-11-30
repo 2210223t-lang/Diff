@@ -9,18 +9,32 @@
 
 //-------------------Initialization----------------------
 int
-init_mmu ( zone_man* ptr )
+init_mmu ( diff_man* man )
 {
-    assert( ptr );
+    assert( man );
+    checki( man->status, "ignore_diff" );
+
+    zone_man* ptr = &man->diff_mmu.zone;
 
     ptr->zones = ( zone* ) calloc( MMU_INIT_QUANTITY, sizeof( zone ) );
-    checki( ptr, "Failure: can't allocate enough memory" )
+    if ( !ptr->zones )
+    {
+        printdb( "Failure: can't allocate enough memory" );
+        man->status = false;
+        return Failure_Diff;
+    }
 
     ptr->zones[ 0 ].data = ( node* ) calloc( ZONE_MAX_QUANTITY, sizeof( node ) );
-    checki( ptr->zones[ 0 ].data, "Failure: can't allocate enough memory" );
+    if ( !ptr->zones[ 0 ].data )
+    {
+        printdb( "Failure: can't allocate enough memory" );
+        man->status = false;
+        return Failure_Diff;
+    }
 
     ptr->quantity = 1;
     ptr->zones[ 0 ].quantity = 0;
+    man->diff_mmu.stat = true;
 
     return Success_Diff;
 }
@@ -120,8 +134,9 @@ NewNode ( diff_man* man, int type, data_type value, node* left, node* right )
     checkptr( man->status, "ignore_diff" );
 
     node* temp = locate_elem( man );
+    checkptr( temp, "ignore_diff" );
 
-    *temp = { .data = value, .type = type, .left = left, .right = right };
+    *temp = { .data = value, .left = left, .right = right, .type = type };
 
     return temp;
 }

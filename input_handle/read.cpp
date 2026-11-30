@@ -152,13 +152,13 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
         checkptr( left, "Error: can't read left node" );
 
         opera_hld.opera = get_opera_code( pos, end );
-        checkptr( ( opera_hld.opera == Failure_Diff ), "Error: opera code failure" );
+        checkptr( ( opera_hld.opera != Failure_Diff ), "Error: opera code failure" );
 
         node* right = read_elem( man, pos, end );
         checkptr( right, "Error: can't read right node" );
 
         skip_spaces( pos, end );
-        checkptr( ( **pos != ')' ), "Error: invalid formula, check brackets." );
+        checkptr( ( *( ( *pos )++ ) == ')' ), "Error: invalid formula, check brackets." );
 
         return NewNode( man, OPERATION_CODE, opera_hld, left, right );
     }

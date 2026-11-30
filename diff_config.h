@@ -36,7 +36,7 @@ operation_codes
     SUM_CODE = '+',
     DIF_CODE = '-',
     POW_CODE = '^',
-    DIV_CODE = '\\',
+    DIV_CODE = '/',
 };
 
 enum
