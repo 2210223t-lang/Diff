@@ -120,13 +120,13 @@ get_konst ( diff_man* man, const char** pos, const char* end )
     {
         sign = -1;
         ( *pos )++;
-        if ( !( **pos >= '0' && **pos <= '9' ) )
-        {
-            printdb( "Error: incorrect formula" );
-            return nullptr;
-        }
     }
-
+    if ( !( **pos >= '0' && **pos <= '9' ) )
+    {
+        printdb( "Error: incorrect formula" );
+        return nullptr;
+    }
+    
     result.konst = strtod( *pos, &buff ) * sign;
     *pos = buff;
 

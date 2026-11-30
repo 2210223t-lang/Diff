@@ -31,6 +31,27 @@ count_order ( node* curr, size_t* quantity )
 }
 
 
+static bool
+check_konst ( node* curr )
+{
+    assert( curr );
+
+    if ( curr->type == CONST_CODE )
+        return true;
+    if ( curr->type == VARIABLE_CODE )
+        return false;
+
+    bool result = true;
+
+    if ( curr->left )
+        result *= check_konst( curr->left );
+    if ( curr->right )
+        result *= check_konst( curr->right );
+
+    return result;
+}
+
+
 static node*
 get_diff ( diff_man* man, node* curr )
 {
@@ -58,7 +79,7 @@ get_diff ( diff_man* man, node* curr )
                         return __MUL( __POW( __CL, __CR ),
                                __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
                 case LOG_CODE:
-                    if ( curr->left->order == 0 && curr->left->type == CONST_CODE )
+                    if ( check_konst( __CL ) )
                         return __DIV( __DR, __MUL( __CR, __LN( __CL ) ) );
                     else
                         return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
