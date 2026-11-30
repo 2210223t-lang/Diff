@@ -142,7 +142,7 @@ read_elem ( diff_man* man, const char** pos, const char* end  )
     checkptr( man->status, "ignore_diff" );
 
     skip_spaces( pos, end );
-    if ( *pos > end ) return nullptr;
+    if ( *pos >= end ) return nullptr;
     //----------Initialization-------------
     char opera[ MAX_OPERATOR_LENGTH ] = "";
     int temp = 0;

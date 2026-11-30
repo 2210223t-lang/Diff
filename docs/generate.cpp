@@ -64,18 +64,16 @@ start_gener ( bool do_proceed )
 {
 
     if ( !do_proceed )
-        return Failure_Diff;
+        return Success_Diff;
 
     docs_out = fopen( docs_path, "w" );
-
     checki( docs_out, "Error: can't open docs file" );
 
     int fd_start = open( start_file, O_RDONLY );
     checki( ( fd_start != -1 ) , "Error: can't open starting file" );
 
     char* data = ( char* ) mmap( NULL, Getsize( fd_start ), PROT_READ, MAP_PRIVATE, fd_start, 0 );
-
-    checki( ( data == MAP_FAILED ), "Error: can't mmap start file." );
+    checki( ( data != MAP_FAILED ), "Error: can't mmap start file." );
 
     fprintf( docs_out, "%s", data );
 
