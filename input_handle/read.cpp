@@ -162,37 +162,52 @@ read_elem ( diff_man* man, char** pos, const char* end  )
     char opera[ MAX_OPERATOR_LENGTH ] = "";
     int temp = 0;
     int count = 0;
-    data_type opera_hld;
-    opera_hld.opera = 0;
+    data_type opera_hld = { .opera = 0 };
+    node* left = 0;
+    node* right = 0;
 
     if ( **pos == '(' )
     {
         ( *pos )++;
 
-        node* left = read_elem( man, pos, end );
+        left = read_elem( man, pos, end );
         checkptr( left, "Error: can't read left node" );
 
         opera_hld.opera = get_opera_code( pos, end );
         checkptr( ( opera_hld.opera != Failure_Diff ), "Error: opera code failure" );
 
-        node* right = read_elem( man, pos, end );
+        right = read_elem( man, pos, end );
         checkptr( right, "Error: can't read right node" );
 
         skip_spaces( pos, end );
         checkptr( ( *( ( *pos )++ ) == ')' ), "Error: invalid formula, check brackets." );
-
         return NewNode( man, OPERATION_CODE, opera_hld, left, right );
     }
 
     if ( ( **pos <= '9' && **pos >= '0' ) || **pos == '-' )
         return get_konst( man, pos, end );
 
-    if ( isalpha( **pos ) )
+    if ( isalpha( **pos ) && !isalpha( *( ( *pos ) + 1 ) ) )
     {
         data_type varia_hld;
         varia_hld.varia = *( ( *pos )++ );
 
         return NewNode( man, VARIABLE_CODE, varia_hld, nullptr, nullptr );
+    }
+
+    if ( ( opera_hld.opera = get_opera_code( pos, end ) ) == LOG_CODE || opera_hld.opera == SIN_CODE || opera_hld.opera == COS_CODE ||
+           opera_hld.opera == TAN_CODE || opera_hld.opera == CTG_CODE )
+    {
+        skip_spaces( pos, end );
+
+        left = read_elem( man, pos, end );
+        skip_spaces( pos, end );
+
+        right = nullptr;
+        if ( opera_hld.opera == LOG_CODE )
+            right = read_elem( man, pos, end );
+
+        return NewNode( man, OPERATION_CODE, opera_hld, left, right );
     }
     return nullptr;
 }
@@ -215,9 +230,10 @@ handle_read ( diff_man* man )
 
     char* data = ( char* ) mmap( NULL, size, PROT_READ, MAP_PRIVATE, fd, 0 );
     checki( ( data != MAP_FAILED ), "Error: can't mmap source file." );
+    char* cursor = data;
     close( fd );
 
-    man->func.top = read_elem( man, &data, data + size );
+    man->func.top = read_elem( man, &cursor, data + size );
 
     checki( man->func.top, "Incorrect reading-module work, exited with failure." );
 

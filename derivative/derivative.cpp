@@ -85,6 +85,8 @@ get_diff ( diff_man* man, node* curr )
                         return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
                 case SIN_CODE: return __MUL( __DL, __COS( __CL ) );
                 case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
+                case TAN_CODE: return __DIV( __KON(  1 ), __MUL( __COS( __CL ), __COS( __CL ) ) );
+                case CTG_CODE: return __DIV( __KON( -1 ), __MUL( __SIN( __CL ), __SIN( __CL ) ) );
 
                 default:
                     man->status = false;

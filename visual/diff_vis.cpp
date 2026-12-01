@@ -8,10 +8,8 @@
 #include "../diff_config.h"
 
 
-static const char filename_func[ PATH_MAX ] = "visual/func.dot";
+static const char filename_in[ PATH_MAX ] = "visual/func.dot";
 static const char filename_func_out[ PATH_MAX ] = "func.svg";
-
-static const char filename_deri[ PATH_MAX ] = "visual/deri.dot";
 static const char filename_deri_out[ PATH_MAX ] = "deri.svg";
 
 
@@ -34,8 +32,8 @@ print_label ( FILE* out, const node* curr )
 
     switch( curr->type )
     {
-        case CONST_CODE: fprintf( out, "%f", curr->data.konst );
-        case VARIABLE_CODE: putc( curr->data.varia, out );
+        case CONST_CODE: fprintf( out, "%f", curr->data.konst ); break;
+        case VARIABLE_CODE: putc( curr->data.varia, out );       break;
         case OPERATION_CODE:
             switch ( curr->data.opera )
             {
@@ -80,7 +78,7 @@ dump_node ( node* curr, FILE* file, size_t* id )
 
 
 static int
-dump_proceed ( node* top, const char* filename_in, const char* filename_out )
+dump_proceed ( node* top, const char* filename_out )
 {
     assert( top );
 
@@ -109,8 +107,8 @@ handle_paint ( diff_man* man )
     int buf1 = 0, buf2 = 0;
 
     if ( man->need_dump )
-        if ( dump_proceed( man->func.top, filename_func, filename_func_out ) == Failure_Diff ||
-             dump_proceed( man->func.top, filename_deri, filename_deri_out ) == Failure_Diff )
+        if ( dump_proceed( man->func.top, filename_func_out ) == Failure_Diff ||
+             dump_proceed( man->deri.top, filename_deri_out ) == Failure_Diff )
              return Failure_Diff;
 
     return Success_Diff;
