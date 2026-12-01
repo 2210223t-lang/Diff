@@ -5,6 +5,10 @@
 #include <assert.h>
 #include <string.h>
 #include <stdlib.h>
+#include "sys/stat.h"
+#include "fcntl.h"
+#include "unistd.h"
+#include "sys/mman.h"
 
 #include "../utility/mmu.h"
 #include "../diff_config.h"
@@ -13,8 +17,19 @@
 
 
 
+static size_t
+Getsize( int fd )
+{
+    struct stat buf = {};
+
+    fstat( fd, &buf );
+
+    return buf.st_size;
+}
+
+
 void
-skip_spaces( const char** pos, const char* end )
+skip_spaces( char** pos, const char* end )
 {
     assert( pos );
     assert( *pos );
@@ -44,7 +59,7 @@ string_to_int ( const char* str )
 
 
 static int
-get_opera_code ( const char** pos, const char* end )
+get_opera_code ( char** pos, const char* end )
 {
     assert(  pos );
     assert( *pos );
@@ -103,7 +118,7 @@ get_opera_code ( const char** pos, const char* end )
 
 
 static node*
-get_konst ( diff_man* man, const char** pos, const char* end )
+get_konst ( diff_man* man, char** pos, const char* end )
 {
     assert( pos );
     assert( *pos );
@@ -126,7 +141,7 @@ get_konst ( diff_man* man, const char** pos, const char* end )
         printdb( "Error: incorrect formula" );
         return nullptr;
     }
-    
+
     result.konst = strtod( *pos, &buff ) * sign;
     *pos = buff;
 
@@ -135,7 +150,7 @@ get_konst ( diff_man* man, const char** pos, const char* end )
 
 
 static node*
-read_elem ( diff_man* man, const char** pos, const char* end  )
+read_elem ( diff_man* man, char** pos, const char* end  )
 {
     assert( pos );
     assert( man );
@@ -193,8 +208,20 @@ handle_read ( diff_man* man )
     char filename[ PATH_MAX ] = "";
     scanf( "%127s", filename );
 
+    int fd = open( filename, O_RDONLY );
+    checki( fd, "Error: can't open source file." );
 
+    size_t size = Getsize( fd );
 
+    char* data = ( char* ) mmap( NULL, size, PROT_READ, MAP_PRIVATE, fd, 0 );
+    checki( ( data != MAP_FAILED ), "Error: can't mmap source file." );
+    close( fd );
 
+    man->func.top = read_elem( man, &data, data + size );
 
+    checki( man->func.top, "Incorrect reading-module work, exited with failure." );
+
+    printlg( "No detected errors in reading module.\n\n" );
+    munmap( data, size );
+    return Success_Diff;
 }
