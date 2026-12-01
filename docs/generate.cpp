@@ -23,7 +23,7 @@ static size_t steps_count = 1;
 static char start_file[ PATH_MAX ] = "start.txt";
 
 static const size_t   max_phrase = 200;
-static const size_t count_phrase =   8;
+static const size_t count_phrase =   7;
 static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phrases
     "This could be trivially solved with the great theorem of the linear evidence.\\footnote{ This theorem will be proved later }",
     "I don't wanna spend my time on this shit\n",
@@ -32,7 +32,6 @@ static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phra
     "It would be about\n",
     "So now we should take this derivative\n",
     "This episode we should especially pay enough attention.\n",
-    "\n",
 };
 
 

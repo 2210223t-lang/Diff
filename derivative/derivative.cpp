@@ -12,7 +12,7 @@
 
 
 
-static size_t
+size_t
 count_order ( node* curr, size_t* quantity )
 {
     assert( curr );
