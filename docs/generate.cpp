@@ -3,10 +3,11 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <stdarg.h>
-#include "sys/stat.h"
-#include "sys/mman.h"
-#include "fcntl.h"
-#include "unistd.h"
+#include <sys/stat.h>
+#include <sys/mman.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <time.h>
 
 #include "../debug/colours.h"
 #include "../diff_config.h"
@@ -21,13 +22,14 @@ static size_t steps_count = 1;
 
 static char start_file[ PATH_MAX ] = "start.txt";
 
-static const size_t   max_phrase = 100;
-static const size_t count_phrase =   7;
+static const size_t   max_phrase = 200;
+static const size_t count_phrase =   8;
 static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phrases
-    "It would be about\n",
+    "This could be trivially solved with the great theorem of the linear evidence.\\footnote{ This theorem will be proved later }",
     "I don't wanna spend my time on this shit\n",
     "This is a tabular derivative, you can check it in your studentbook\n",
     "So this would be an exercise to solve on your own, i'll just write an answer\n",
+    "It would be about\n",
     "So now we should take this derivative\n",
     "This episode we should especially pay enough attention.\n",
     "\n",
@@ -35,11 +37,19 @@ static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phra
 
 
 
+static short
+determine_speech( void )
+{
+    srand( time( NULL ) );
+    short res = rand();
+    return res % count_phrase;
+}
+
+
 static size_t
 Getsize( int fd )
 {
     struct stat buf = {};
-
     fstat( fd, &buf );
 
     return buf.st_size;
@@ -56,6 +66,48 @@ printdoc ( const char* text, ... )
 
     vfprintf( docs_out, text, args );
     va_end( args );
+}
+
+
+static void
+print_theorem ( size_t depth )
+{
+    size_t res = rand();
+
+    if ( depth <= 5 )
+    {
+        printdoc( "To gain better understanding of this theorem, reread all example of usage the great theorem in this article.\n\n" );
+        return;
+    }
+    switch( res % 5 )
+    {
+        case 0:
+            printdoc( "Using the great theorem of the linear evidence makes solution obvious."
+                      "\\footnote{ Prove of this theorem you will find at the end of the article }\n\n" );
+            break;
+        case 1:
+            printdoc( "For somebody it may seem complicated, but also we can use the Great theorem of linear evidence."
+                      "\\footnote{ Check prove in the end }\n\n" );
+            break;
+
+        case 2:
+            printdoc( "Just 3 words: Great Theorem of Evidence.\n" );
+            break;
+
+        case 3:
+            printdoc( "It's just obvious."
+                      "\\footnote{ All that obvious to a lector must be obvious to a student, cause it was in your major course"
+                      "or can be easily solved with the Great Theorem of Evidence }" );
+            break;
+
+        case 4:
+            printdoc( "Also using the well-known theorem simplify this task\n" );
+            break;
+
+        default:
+            printlg( "Incorrect switch work %s:%d", __FILE__, __LINE__ );
+            abort();
+    }
 }
 
 
@@ -83,21 +135,25 @@ start_gener ( bool do_proceed )
 }
 
 
-void
+bool
 generate_docs ( bool do_proceed, node* before, node* diff )
 {
     if ( !do_proceed )
-        return;
+        return false;
 
     printdoc( "\\subsection{ Step: %d }\n", steps_count++ );
 
     printdoc( "Now we should take the derivative of: " );//TODO add different descriptions
     print_function( before );
     printdoc( "\n" );
+    short phrase = determine_speech( );
 
+    if ( !phrase )
+        print_theorem( before->order );
+    else
+        printdoc( phrases_stable[ phrase ] );
 
-
-
+    return ( phrase <=3 )? false : true;
 }
 
 
