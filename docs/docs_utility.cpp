@@ -10,8 +10,8 @@
 bool
 func_seq ( node* curr )
 {
-    if ( curr->type == OPERATION_CODE && 
-       ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE || curr->data.opera == DIF_CODE ) )
+    if ( curr->type == OPERATION_CODE &&
+       ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE || curr->data.opera == DIF_CODE || curr->data.opera == POW_CODE ) )
         return true;
 
     return false;
@@ -29,12 +29,21 @@ print_function_label ( int code )
 
     switch( code )
     {
-        case COS_CODE: printdoc( "cos" );
-        case SIN_CODE: printdoc( "sin" );
-        case TAN_CODE: printdoc( "tan" );
-        case CTG_CODE: printdoc( "ctg" );
-        case LOG_CODE: printdoc( "log" );
-
+        case COS_CODE:
+            printdoc( "cos" );
+            break;
+        case SIN_CODE:
+            printdoc( "sin" );
+            break;
+        case TAN_CODE:
+            printdoc( "tan" );
+            break;
+        case CTG_CODE:
+            printdoc( "ctg" );
+            break;
+        case LOG_CODE:
+            printdoc( "log" );
+            break;
         default:
             printlg( ERROR_DIFF_STYLE "Error: incorrect data type in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
             return Failure_Diff;
@@ -89,9 +98,13 @@ print_function ( node* curr )
             checki( ( handle_func_out( curr ) == Success_Diff ), "Error: incorrect func handling return value" );
             return Success_Diff;
 
-        case CONST_CODE: printdoc( "%f", curr->data.konst );
+        case CONST_CODE:
+            printdoc( "%f", curr->data.konst );
+            return Success_Diff;
 
-        case VARIABLE_CODE: printdoc( "%c", curr->data.varia );
+        case VARIABLE_CODE:
+            printdoc( "%c", curr->data.varia );
+            return Success_Diff;
 
         default:
             printlg( ERROR_DIFF_END "Error: incorrect data type in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );

@@ -98,7 +98,7 @@ putslg_debug ( const char* a )
                 break;
 
             default:
-                printlg ( "%s", *( a++ ) );
+                printlg ( "%c", *( a++ ) );
                 break;
         };
 }

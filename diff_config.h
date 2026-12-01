@@ -102,4 +102,5 @@ diff_man
     mmu diff_mmu;
     bool status;
     bool need_docs;
+    bool need_dump;
 };
