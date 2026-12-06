@@ -1,11 +1,4 @@
-\documentclass[12pt]{article}
-\usepackage{amsmath}
-\usepackage{hyperref}
-
-\begin{document}
-
-
-\newcommand{\CosmicFunction}{x^2 + \sin x}//FIXME add there my function
+}
 
 \begin{center}
     {\LARGE\bfseries Native Way to Understand Cosmology\par}
@@ -129,6 +122,3 @@ Having established the necessary foundations, we now turn
 to the calculation itself. The reader is encouraged
 to keep a pencil nearby, since several responsibilities
 are about to be transferred.
-
-
-\end{document}

@@ -30,19 +30,22 @@ print_function_label ( int code )
     switch( code )
     {
         case COS_CODE:
-            printdoc( "cos" );
+            printdoc( "\\cos" );
             break;
         case SIN_CODE:
-            printdoc( "sin" );
+            printdoc( "\\sin" );
             break;
         case TAN_CODE:
-            printdoc( "tan" );
+            printdoc( "\\tan" );
             break;
         case CTG_CODE:
-            printdoc( "ctg" );
+            printdoc( "\\ctg" );
             break;
         case LOG_CODE:
-            printdoc( "log" );
+            printdoc( "\\log{" );
+            break;
+        case DIV_CODE:
+            printdoc( "\\frac{" );
             break;
         default:
             printlg( ERROR_DIFF_STYLE "Error: incorrect data type in %s:%d" ERROR_DIFF_END, __FILE__, __LINE__ );
@@ -57,13 +60,22 @@ handle_func_out ( node* curr )
 {
     assert( curr );
 
-    if ( curr->data.varia == DIV_CODE )
+    if ( curr->data.opera == DIV_CODE || curr->data.opera == LOG_CODE )
     {
-        printdoc( "\\frac{" );
+        print_function_label( curr->data.opera );
         checki( ( print_function( curr->left ) == Success_Diff ), "Error: printing function into docs" );
         printdoc( "}{" );
         checki( ( print_function( curr->right ) == Success_Diff ), "Error: printing function into docs" );
         printdoc( "}" );
+        return Success_Diff;
+    }
+    if ( curr->data.opera == POW_CODE )
+    {
+        printdoc( "{" );
+        checki( ( print_function( curr->left ) == Success_Diff ), "Error: printing function into docs" );
+        printdoc( "}^{" );
+        checki( ( print_function( curr->right ) == Success_Diff ), "Error: printing function into docs" );
+        printdoc( "}");
         return Success_Diff;
     }
 
@@ -90,20 +102,22 @@ print_function ( node* curr )
 
     bool sequence = ( curr->type == OPERATION_CODE ) ? func_seq( curr ) : true;
 
-    printdoc( "\\( " );
-
+    printdoc( "( " );
     switch( curr->type )
     {
         case OPERATION_CODE:
             checki( ( handle_func_out( curr ) == Success_Diff ), "Error: incorrect func handling return value" );
+            printdoc( " )" );
             return Success_Diff;
 
         case CONST_CODE:
-            printdoc( "%f", curr->data.konst );
+            printdoc( "%.2f", curr->data.konst );
+            printdoc( " )" );
             return Success_Diff;
 
         case VARIABLE_CODE:
             printdoc( "%c", curr->data.varia );
+            printdoc( " )" );
             return Success_Diff;
 
         default:
@@ -111,6 +125,5 @@ print_function ( node* curr )
             return Failure_Diff;
     }
 
-    printdoc( " \\)" );
     return Success_Diff;
 }

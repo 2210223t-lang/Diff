@@ -20,7 +20,7 @@ calc_func( node* curr )
                 case TAN_CODE: return tan( curr->left->data.konst );;
                 case CTG_CODE: return 1 / tan( curr->left->data.konst );
                 default:
-                    if ( curr->right->type != CONST_CODE )
+                    if ( curr->right && curr->right->type != CONST_CODE )
                         return NAN;
                     switch( curr->data.opera )
                     {

@@ -9,6 +9,7 @@
 #include "../diff_config.h"
 #include "../debug/utilities.h"
 #include "dsl.h"
+#include "../docs/generate.h"
 
 
 
@@ -61,6 +62,7 @@ get_diff ( diff_man* man, node* curr )
 
     data_type temp;
 
+    generate_docs( man->need_docs, curr );
     switch ( curr->type )
     {
         case     CONST_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 0 }, 0, 0 );

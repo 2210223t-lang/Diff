@@ -27,6 +27,7 @@ const size_t MAX_OPERATOR_LENGTH = 5;
 enum
 operation_codes
 {
+    NOT_AN_OPERA = 0,
     LOG_CODE = 'l',
     COS_CODE = 'c',
     SIN_CODE = 's',
@@ -50,7 +51,7 @@ DIFF_ERROR
 union
 data_type
 {
-    float konst;
+    double konst;
     int   varia;
     int   opera;
 };

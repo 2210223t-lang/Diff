@@ -8,7 +8,7 @@
 #include "read.h"
 #include "../derivative/derivative.h"
 #include "../visual/diff_vis.h"
-
+#include "../docs/generate.h"
 ////g for graph
 ////d for docs
 
@@ -55,7 +55,9 @@ terminal_proceed ( int argc, char** argv )
         switch( c )
         {
             case 'g': man.need_dump = true; break;
-            case 'd': man.need_docs = true; break;
+            case 'd':
+                man.need_docs = true;
+                break;
             default:
                 printdb( "Error: parsing invalid option." );
                 return;
@@ -64,14 +66,16 @@ terminal_proceed ( int argc, char** argv )
     if ( handle_read( &man ) == Failure_Diff )
         return;
 
+    start_gener( man.need_docs, man.func.top );
+
     if ( handle_diff( &man ) == Failure_Diff )
         return;
 
     if ( handle_paint( &man ) == Failure_Diff )
         return;
 
+    exit_gener( man.need_docs );
 
     if ( destr_man( &man ) == Failure_Diff )
         printdb( "Program exited with few errors, check log-file" );
-
 }

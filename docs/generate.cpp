@@ -15,22 +15,22 @@
 #include "docs_utility.h"
 
 
-
 static FILE* docs_out = 0;
-static char  docs_path[ PATH_MAX ] = "docs.tex";
+static char  docs_path[ PATH_MAX ] = "docs/docs.tex";
 static size_t steps_count = 1;
 
-static char start_file[ PATH_MAX ] = "start.txt";
+static char start_file[ PATH_MAX ] = "docs/start.txt";
 
 static const size_t   max_phrase = 200;
-static const size_t count_phrase =   7;
+static const size_t count_phrase =   8;
 static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phrases
     "This could be trivially solved with the great theorem of the linear evidence.\\footnote{ This theorem will be proved later }",
-    "I don't wanna spend my time on this shit\n",
-    "This is a tabular derivative, you can check it in your studentbook\n",
-    "So this would be an exercise to solve on your own, i'll just write an answer\n",
-    "It would be about\n",
-    "So now we should take this derivative\n",
+    "I don't wanna spend my time on this shit.\n",
+    "This is a tabular derivative, you can check it in your studentbook.\n",
+    "So this would be an exercise to solve on your own, i'll just write an answer.\n",
+    "This step is quite obvious.\\footnote{ All that is obvious to a lector should be obvious to students too, cause' it was included in studying program. }",
+    "It would be about.\n",
+    "So now we should take this derivative.\n",
     "This episode we should especially pay enough attention.\n",
 };
 
@@ -75,7 +75,7 @@ print_theorem ( size_t depth )
 
     if ( depth <= 5 )
     {
-        printdoc( "To gain better understanding of this theorem, reread all example of usage the great theorem in this article.\n\n" );
+        printdoc( "It's also a Great Theorem o linear evidence.\\footnote{ To gain better understanding of this theorem, reread all example of usage the great theorem in this article. }\n\n" );
         return;
     }
     switch( res % 5 )
@@ -111,9 +111,8 @@ print_theorem ( size_t depth )
 
 
 int
-start_gener ( bool do_proceed )
+start_gener ( bool do_proceed, node* top )
 {
-
     if ( !do_proceed )
         return Success_Diff;
 
@@ -126,6 +125,13 @@ start_gener ( bool do_proceed )
     char* data = ( char* ) mmap( NULL, Getsize( fd_start ), PROT_READ, MAP_PRIVATE, fd_start, 0 );
     checki( ( data != MAP_FAILED ), "Error: can't mmap start file." );
 
+    fprintf( docs_out, "\\documentclass[12pt]{article}\n"
+                       "\\usepackage{amsmath}\n"
+                       "\\usepackage{hyperref}\n\n"
+                       "\\begin{document}\n"
+                       "\\newcommand{\\CosmicFunction}{" );
+
+    print_function( top );
     fprintf( docs_out, "%s", data );
 
     munmap( data, Getsize( fd_start ) );
@@ -135,7 +141,7 @@ start_gener ( bool do_proceed )
 
 
 bool
-generate_docs ( bool do_proceed, node* before, node* diff )
+generate_docs ( bool do_proceed, node* before )
 {
     if ( !do_proceed )
         return false;
@@ -144,15 +150,15 @@ generate_docs ( bool do_proceed, node* before, node* diff )
 
     printdoc( "Now we should take the derivative of: " );//TODO add different descriptions
     print_function( before );
-    printdoc( "\n" );
+    printdoc( ".\n" );
     short phrase = determine_speech( );
 
-    if ( !phrase )
+    if ( phrase == 0 )
         print_theorem( before->order );
     else
         printdoc( phrases_stable[ phrase ] );
 
-    return ( phrase <=3 )? false : true;
+    return ( phrase <= 4 )? false : true;
 }
 
 
@@ -170,6 +176,6 @@ exit_gener ( bool do_proceed )
     fclose( docs_out );
     docs_out = 0;
 
-    system( "pdflatex docs.tex" );//FIXME incorrect command
-    system( "pdflatex docs.tex" );//FIXME incorrect command
+    system( "tectonic docs/docs.tex" );//FIXME incorrect command
+    // system( "open docs.pdf" );//FIXME incorrect command
 }
