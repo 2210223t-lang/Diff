@@ -1,0 +1,43 @@
+\section{A local portrait of the Universe}
+
+The derivatives obtained above allow us to examine
+the main cosmological function near the reference state
+\(x_0\).
+We now assemble them into a Taylor polynomial,
+replacing the full expression locally with a sequence
+of increasingly informative corrections.
+
+% Insert the generated Taylor polynomial here.
+
+Each additional term describes another feature
+of the local cosmological behaviour.
+The approximation remains local: a detailed understanding
+of one neighbourhood does not automatically confer
+authority over the entire history of the Universe.
+
+\subsection{The graph and its tangent}
+
+The graph provides a geometric interpretation
+of the preceding calculations.
+The tangent at \(x_0\) represents the first-order
+approximation,
+\[
+    T_{x_0}(x)
+    =
+    \mathcal{C}(x_0)
+    +
+    \mathcal{C}'(x_0)(x-x_0).
+\]
+
+Its slope is the rate of cosmological reorganisation
+at the chosen state.
+The difference between the curve and the tangent
+shows how soon higher-order effects become relevant.
+
+% Insert the graph of the function, its Taylor approximation,
+% and the tangent here.
+
+The tangent may thus be regarded as the Universe's
+simplest local forecast.
+It is brief, mathematically justified,
+and deliberately avoids making long-term commitments.

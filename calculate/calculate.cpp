@@ -82,7 +82,7 @@ simplify_func ( node* top, node* curr )
 {
     assert( curr );
 
-    if ( curr->type == OPERATION_CODE )
+    if ( curr->type == OPERATION_CODE && curr->left )
     {
         if ( curr->order == 1 && curr->left->type == CONST_CODE && curr->right->type == CONST_CODE )
         {
@@ -95,7 +95,7 @@ simplify_func ( node* top, node* curr )
             curr->data.konst = 0;
             curr->type = CONST_CODE;
         }
-        else if ( curr->right && curr->right && curr->right->type == CONST_CODE && curr->right->data.konst == 0 )
+        else if ( curr->right->type == CONST_CODE && curr->right->data.konst == 0 )
         {
             if ( curr->right->data.opera == DIV_CODE )
             {

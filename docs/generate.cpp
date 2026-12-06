@@ -55,6 +55,22 @@ Getsize( int fd )
 }
 
 
+static int
+print_file ( char* filename )
+{
+    int fd = open( filename, O_RDONLY );
+    checki( ( fd != -1 ) , "Error: can't open docs file" );
+
+    char* data = ( char* ) mmap( NULL, Getsize( fd ), PROT_READ, MAP_PRIVATE, fd, 0 );
+    checki( ( data != MAP_FAILED ), "Error: can't mmap docs file." );
+
+    fprintf( docs_out, "%s", data );
+
+    munmap( data, Getsize( fd ) );
+    return Success_Diff;
+}
+
+
 void
 printdoc ( const char* text, ... )
 {
@@ -119,12 +135,6 @@ start_gener ( bool do_proceed, node* top )
     docs_out = fopen( docs_path, "w" );
     checki( docs_out, "Error: can't open docs file" );
 
-    int fd_start = open( start_file, O_RDONLY );
-    checki( ( fd_start != -1 ) , "Error: can't open starting file" );
-
-    char* data = ( char* ) mmap( NULL, Getsize( fd_start ), PROT_READ, MAP_PRIVATE, fd_start, 0 );
-    checki( ( data != MAP_FAILED ), "Error: can't mmap start file." );
-
     fprintf( docs_out, "\\documentclass[12pt]{article}\n"
                        "\\usepackage{amsmath}\n"
                        "\\usepackage{hyperref}\n\n"
@@ -132,11 +142,10 @@ start_gener ( bool do_proceed, node* top )
                        "\\newcommand{\\CosmicFunction}{" );
 
     print_function( top );
-    fprintf( docs_out, "%s", data );
 
-    munmap( data, Getsize( fd_start ) );
-    close( fd_start );
-    return Success_Diff; //TODO improve introduction.
+    checki( ( print_file( start_file ) == Success_Diff ), "ignore_diff" );
+
+    return Success_Diff;
 }
 
 
@@ -148,10 +157,13 @@ generate_docs ( bool do_proceed, node* before )
 
     printdoc( "\\subsection{ Step: %d }\n", steps_count++ );
 
-    printdoc( "Now we should take the derivative of: " );//TODO add different descriptions
-    print_function( before );
-    printdoc( ".\n" );
     short phrase = determine_speech( );
+    if ( phrase <= 4 )
+    {
+        printdoc( "Now we should take the derivative of: \\(" );//TODO add different descriptions
+        print_function( before );
+        printdoc( "\\).\n" );
+    }
 
     if ( phrase == 0 )
         print_theorem( before->order );
@@ -168,8 +180,6 @@ exit_gener ( bool do_proceed )
 
     if ( !do_proceed )
         return;
-
-    //TODO add ending.
 
     printdoc( "\\end{document}" );
 

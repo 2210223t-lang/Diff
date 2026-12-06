@@ -73,7 +73,7 @@ get_diff ( diff_man* man, node* curr )
                 case '+': return __ADD( __DL, __DR );
                 case '-': return __SUB( __DL, __DR );
                 case '*': return __ADD( __MUL( __DL, __CR ), __MUL( __CL, __DR ) );
-                case '/': return __DIV( __SUB( __MUL( __DL, __CR ), __MUL( __CL, __DR ) ), __MUL( __CR, __CR ) );
+                case '/': return __DDIV( curr->left, curr->right );
                 case '^':
                     if ( __CR->type == CONST_CODE )
                         return __MUL( __CR, __MUL( __DL, __POW( __CL, __KON( __CR->data.konst - 1 ) ) ) );
@@ -84,11 +84,11 @@ get_diff ( diff_man* man, node* curr )
                     if ( check_konst( __CL ) )
                         return __DIV( __DR, __MUL( __CR, __LN( __CL ) ) );
                     else
-                        return __DIV( __MUL( __DL, __DR ), __MUL( __LN( __CL ), __CR ) );
+                        return __DDIV( __LN( curr->right ), __LN( curr->left ) );
                 case SIN_CODE: return __MUL( __DL, __COS( __CL ) );
                 case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
-                case TAN_CODE: return __DIV( __KON(  1 ), __MUL( __COS( __CL ), __COS( __CL ) ) );
-                case CTG_CODE: return __DIV( __KON( -1 ), __MUL( __SIN( __CL ), __SIN( __CL ) ) );
+                case TAN_CODE: return __DIV( __DL, __MUL( __COS( __CL ), __COS( __CL ) ) );
+                case CTG_CODE: return __DIV( __MUL( __KON( -1 ), __DL ), __MUL( __SIN( __CL ), __SIN( __CL ) ) );
 
                 default:
                     man->status = false;

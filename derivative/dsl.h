@@ -21,3 +21,6 @@ const float E = 2.71828182845904523536f;
 #define __SIN( left ) NewNode( man, OPERATION_CODE, data_type{ .opera = 's' },  left, nullptr )
 #define __COS( left ) NewNode( man, OPERATION_CODE, data_type{ .opera = 'c' },  left, nullptr )
 #define __TAN( left ) NewNode( man, OPERATION_CODE, data_type{ .opera = 't' },  left, nullptr )
+
+#define __DDIV( left, right ) __DIV( __SUB( __MUL( get_diff( man, left ), right ), __MUL( left, get_diff( man, right ) ) ), __MUL( right, right ) )
+#define __DLN( left ) __DIV( get_diff( man, left ), left )

@@ -30,95 +30,95 @@ as an exercise.
 
 \section{Introduction}
 
-Cosmology concerns the origin, structure, and evolution of
-the Universe. Its subject includes space, time, matter,
-radiation, and several questions which would have been
-considerably easier had the Universe supplied documentation.
+Cosmology studies the Universe as a whole: its expansion,
+the distribution of matter, the formation of structure,
+and the relationship between its earlier and later states.
+Its central ambition is to describe how an entire Universe
+can change while continuing to qualify as the same Universe.
 
-The scale of the problem presents certain practical difficulties.
-The Universe cannot conveniently be placed on a laboratory bench,
-restarted under controlled conditions, or replaced during
-the warranty period. We must therefore rely on observations,
-mathematical models, and a sufficiently confident presentation.
+This presents certain practical difficulties.
+The system under investigation cannot be paused,
+its initial conditions are no longer available for inspection,
+and repeating the experiment would require resources
+beyond the present department's budget.
 
-This work develops the last of these methods in particular.
+Nevertheless, considerable progress can be made
+by introducing suitable mathematical quantities
+and examining their behaviour with sufficient persistence.
 
-\subsection{Preliminary cosmological considerations}
+\subsection{The main cosmological function}
 
-On large scales, cosmology describes an expanding Universe
-in which gravity influences the evolution of matter and
-the formation of structure. A detailed treatment involves
-general relativity and the geometry of spacetime.
-
-A complete introduction to these subjects would require
-a substantial volume. Fortunately, the present work is
-also a substantial volume, although for different reasons.
-
-For our purposes, three observations will suffice:
-
-\begin{enumerate}
-    \item The Universe changes.
-    \item Mathematics provides a language for describing change.
-    \item Differentiation is therefore likely to appear
-          sooner or later.
-\end{enumerate}
-
-The reader may feel that the third observation follows
-rather quickly from the first two. This is an excellent
-indication of readiness for the remainder of the book.
-
-\subsection{The central cosmological function}
-
-We now introduce the central object of our investigation:
-the \emph{main cosmological function}.
-
-Its selection follows a rigorous procedure. An expression
-is supplied by the reader, accepted by the program, and
-subsequently typeset in a manner appropriate to its new
-scientific importance.
-
-Let this function be denoted by
+The central object of the present investigation is
+the \emph{main cosmological function},
 \[
     \mathcal{C}(x) = \CosmicFunction.
 \]
 
-Here, \(x\) denotes the independent variable. Its precise
-physical interpretation will be addressed once it becomes
-necessary to defend one.
+Within our model, this quantity represents the
+\emph{cosmological coherence index}: a compact description
+of the evolving balance between expansion, the formation
+of structure, and the Universe's continued ability
+to maintain a recognisable arrangement of its contents.
 
-The connection between this expression and the observable
-Universe is left open. This preserves the generality of
-the method and avoids restricting its applicability
-to expressions with an actual cosmological interpretation.
+The dimensionless parameter \(x\) labels successive states
+of cosmological evolution.
+Its precise relationship with physical time will become
+important once the Universe requests numerical predictions.
 
-\subsection{Method of investigation}
+A proper understanding of the model therefore requires
+more than familiarity with the appearance of
+\(\mathcal{C}(x)\).
+We must determine how it changes, how rapidly that change
+develops, and what can be inferred from its behaviour
+near a particular state.
 
-Our immediate objective is to determine
+The importance of this function will be assumed throughout.
+Its behaviour will be examined with slightly more care.
+
+\subsection{Why differentiation is unavoidable}
+
+The value of \(\mathcal{C}(x)\) describes a cosmological state.
+Its first derivative describes the local tendency
+of that state to change.
+We shall refer to this quantity as the
+\emph{rate of cosmological reorganisation},
 \[
-    \frac{d\mathcal{C}}{dx}.
+    \mathcal{R}(x) = \mathcal{C}'(x).
 \]
 
-Where differentiation is performed, we work on a domain
-where the expression and the required derivatives exist.
+Higher derivatives describe changes in this rate
+and provide further information about the local development
+of the model.
+The second derivative, for example, indicates whether
+cosmological reorganisation is becoming more or less vigorous.
+The Universe is under no obligation to perform either process
+at a convenient speed.
 
-The calculation will proceed through a sequence of
-carefully selected steps. Some will be explained in detail.
-Others will follow from standard results, elementary
-considerations, or the great theorem of uniform comprehensibility%
-\footnote{
-    A transition that is obvious to the lecturer is considered
-    clear to the entire audience, uniformly with respect
-    to the audience's level of preparation.
-    The proof is omitted as an immediate application
-    of the theorem itself.
-}.
+These quantities also allow us to construct a Taylor
+approximation near a reference state \(x_0\).
+Where the required derivatives exist and are continuous,
+we write
+\[
+    \mathcal{C}(x)
+    =
+    \sum_{k=0}^{n}
+    \frac{\mathcal{C}^{(k)}(x_0)}{k!}(x-x_0)^k
+    + R_n(x).
+\]
 
-The amount of explanation accompanying a step should not
-be confused with its mathematical difficulty.
-A particularly short explanation may indicate
-a particularly ambitious omission.
+The constant term records the reference state.
+The linear term describes its immediate tendency.
+Further terms reveal how the local picture bends,
+changes, and gradually becomes less cooperative.
 
-Having established the necessary foundations, we now turn
-to the calculation itself. The reader is encouraged
-to keep a pencil nearby, since several responsibilities
-are about to be transferred.
+Every differentiation step that follows contributes
+to this description.
+A proper introduction to the present cosmological model
+therefore requires an understanding of these calculations.
+
+Skipping the algebra does not reduce the complexity
+of the Universe.
+It merely transfers that complexity to the reader.
+
+Having established the necessary foundations,
+we now proceed to the calculation.

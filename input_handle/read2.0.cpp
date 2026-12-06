@@ -1,3 +1,4 @@
+#include <cctype>
 #include <stdio.h>
 #include <assert.h>
 #include <stdlib.h>
@@ -18,6 +19,18 @@ char* s = nullptr;
 
 node*
 get_e ( diff_man* man, char** c );
+
+
+static void
+skip_spaces ( diff_man* man, char** c )
+{
+    assert( man );
+    assert( c );
+    assert( *c );
+
+    while( **c == ' ' )
+        ( *c )++;
+}
 
 
 static bool
@@ -79,6 +92,17 @@ find_func ( char** c, bool* one_param )
 
 
 static node*
+get_v ( diff_man* man, char** c )
+{
+    assert( man );
+    assert( c );
+    assert( *c );
+
+    return NewNode( man, VARIABLE_CODE, {.varia = *( ( *c )++ ) }, nullptr, nullptr );
+}
+
+
+static node*
 get_n ( diff_man* man, char** c )
 {
     assert( man );
@@ -87,11 +111,6 @@ get_n ( diff_man* man, char** c )
     float val = 0;
     bool was_dot = false;
     uint32_t power = 0;
-
-    if ( **c <= 'z' && **c >= 'a' )
-    {
-        return NewNode( man, VARIABLE_CODE, {.varia = *( ( *c )++ ) }, nullptr, nullptr );
-    }
 
     while ( '0' <= **c &&
                    **c <= '9' )
@@ -103,7 +122,7 @@ get_n ( diff_man* man, char** c )
         if ( **c == '.' && !was_dot )
         {
             was_dot = true;
-            c++;
+            ( *c )++;
         }
         else if ( **c == '.' )
             abort();
@@ -117,14 +136,18 @@ get_p ( diff_man* man, char** c )
 {
     if ( **c == '(' )
     {
-        c++;
+        ( *c )++;
+        skip_spaces( man, c );
         node* val = get_e( man, c );
+        skip_spaces( man, c );
         assert( **c == ')' );
         ( *c )++;
         return val;
     }
+    else if ( isalpha( **c ) )
+        return get_v( man, c );
     else
-        return get_n( man, c);
+        return get_n( man, c );
 }
 
 
@@ -134,13 +157,17 @@ get_f ( diff_man* man, char** c )
 
     bool one_param = false;
     int code = find_func( c, &one_param );
+    skip_spaces( man, c );
 
     if ( code != NOT_AN_OPERA )
     {
         node* val = get_p( man, c );
         node* val2 = nullptr;
         if ( !one_param )
+        {
             val2 = get_p( man, c );
+            skip_spaces( man, c );
+        }
         return NewNode( man, OPERATION_CODE, {.opera = code }, val, val2 );
     }
     else
@@ -152,11 +179,13 @@ static node*
 get_t ( diff_man* man, char** c )
 {
     node* val = get_p( man, c );
+    skip_spaces( man, c );
 
     while ( **c == '*' || **c == '/' )
     {
         char *backup = *c;
         ( *c )++;
+        skip_spaces( man, c );
 
         if ( *backup == '*' )
             val = NewNode( man, OPERATION_CODE, {.varia = '*' }, val, get_p( man, c ) );
@@ -176,7 +205,7 @@ get_e ( diff_man* man, char** c )
     {
         char *backup = *c;
         ( *c )++;
-        node* val2 = get_e( man, c );
+        node* val2 = get_t( man, c );
 
         if ( *backup == '+' )
             val = NewNode( man, OPERATION_CODE, {.opera = '+'}, val, val2 );
@@ -198,7 +227,7 @@ get_g ( diff_man* man, char *str )
 
 
 int
-handle_read ( diff_man* man )
+handle_read2 ( diff_man* man )
 {
     assert( man );
     checki( man->status, "ignore_diff" );
