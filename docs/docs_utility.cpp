@@ -64,9 +64,15 @@ handle_func_out ( node* curr )
     {
         print_function_label( curr->data.opera );
         checki( ( print_function( curr->left ) == Success_Diff ), "Error: printing function into docs" );
-        printdoc( "}(" );
+        if ( curr->data.opera == DIV_CODE )
+            printdoc( "}{" );
+        else
+            printdoc( "}(" );
         checki( ( print_function( curr->right ) == Success_Diff ), "Error: printing function into docs" );
-        printdoc( ")" );
+        if ( curr->data.opera == DIV_CODE )
+            printdoc( "}" );
+        else
+            printdoc( ")" );
         return Success_Diff;
     }
     if ( curr->data.opera == POW_CODE )

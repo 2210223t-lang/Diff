@@ -54,7 +54,7 @@ check_konst ( node* curr )
 
 
 static node*
-get_diff ( diff_man* man, node* curr )
+get_diff ( diff_man* man, node* curr, bool need_docs )
 {
     assert( curr );
     assert( man );
@@ -62,7 +62,7 @@ get_diff ( diff_man* man, node* curr )
 
     data_type temp;
 
-    generate_docs( man->need_docs, curr );
+    bool docs_needed = generate_docs( need_docs, curr );
     switch ( curr->type )
     {
         case     CONST_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 0 }, 0, 0 );
@@ -111,7 +111,7 @@ handle_diff ( diff_man* man )
 
     checki( man->status, "ignore_diff" );
 
-    man->deri.top = get_diff( man, man->func.top );
+    man->deri.top = get_diff( man, man->func.top, man->need_docs );
 
     if ( man->status )
     {

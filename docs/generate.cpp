@@ -186,6 +186,6 @@ exit_gener ( bool do_proceed )
     fclose( docs_out );
     docs_out = 0;
 
-    system( "tectonic docs/docs.tex" );//FIXME incorrect command
-    // system( "open docs.pdf" );//FIXME incorrect command
+    system( "tectonic docs/docs.tex" );
+    system( "open docs/docs.pdf" );//FIXME incorrect command
 }
