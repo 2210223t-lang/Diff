@@ -9,10 +9,10 @@
 #include <unistd.h>
 #include <time.h>
 
-#include "../debug/colours.h"
 #include "../diff_config.h"
 #include "../debug/utilities.h"
 #include "docs_utility.h"
+#include "../calculate/calculate.h"
 
 
 static FILE* docs_out = 0;
@@ -24,14 +24,14 @@ static char start_file[ PATH_MAX ] = "docs/start.txt";
 static const size_t   max_phrase = 200;
 static const size_t count_phrase =   8;
 static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phrases
-    "This could be trivially solved with the great theorem of the linear evidence.\\footnote{ This theorem will be proved later }",
-    "I don't wanna spend my time on this shit.\n",
-    "This is a tabular derivative, you can check it in your studentbook.\n",
-    "So this would be an exercise to solve on your own, i'll just write an answer.\n",
-    "This step is quite obvious.\\footnote{ All that is obvious to a lector should be obvious to students too, cause' it was included in studying program. }",
-    "It would be about.\n",
-    "So now we should take this derivative.\n",
-    "This episode we should especially pay enough attention.\n",
+    "This could be trivially solved with the great theorem of the linear evidence.\\footnote{ This theorem will be proved later }\n\n",
+    "I don't wanna spend my time on this shit.\n\n",
+    "This is a tabular derivative, you can check it in your studentbook.\n\n",
+    "So this would be an exercise to solve on your own, i'll just write an answer.\n\n",
+    "This step is quite obvious.\\footnote{ All that is obvious to a lector should be obvious to students too, cause' it was included in studying program. }\n\n",
+    "It would be about.\n\n",
+    "So now we should take this derivative.\n\n",
+    "This episode we should especially pay enough attention.\n\n",
 };
 
 
@@ -39,7 +39,6 @@ static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phra
 static short
 determine_speech( void )
 {
-    srand( time( NULL ) );
     short res = rand();
     return res % count_phrase;
 }
@@ -56,7 +55,7 @@ Getsize( int fd )
 
 
 static int
-print_file ( char* filename )
+print_file ( const char* filename )
 {
     int fd = open( filename, O_RDONLY );
     checki( ( fd != -1 ) , "Error: can't open docs file" );
@@ -145,6 +144,8 @@ start_gener ( bool do_proceed, node* top )
 
     checki( ( print_file( start_file ) == Success_Diff ), "ignore_diff" );
 
+    srand( time( NULL ) );
+
     return Success_Diff;
 }
 
@@ -158,12 +159,11 @@ generate_docs ( bool do_proceed, node* before )
     printdoc( "\\subsection{ Step: %d }\n", steps_count++ );
 
     short phrase = determine_speech( );
-    if ( phrase <= 4 )
-    {
-        printdoc( "Now we should take the derivative of: \\(" );//TODO add different descriptions
-        print_function( before );
-        printdoc( "\\).\n" );
-    }
+
+    printdoc( "\\(" );//TODO add different descriptions
+    print_function( before );
+    printdoc( "\\).\n" );
+
 
     if ( phrase == 0 )
         print_theorem( before->order );
@@ -175,11 +175,22 @@ generate_docs ( bool do_proceed, node* before )
 
 
 void
-exit_gener ( bool do_proceed )
+exit_gener ( diff_man* man, bool do_proceed )
 {
 
     if ( !do_proceed )
         return;
+
+    simplify_func( man->deri.top, man->deri.top );
+
+    printdoc( "\\subsection{ Result }The result function is: \\(" );
+    print_function( man->deri.top );
+    printdoc( "\\)\n\n" );
+
+    print_file( "docs/middle.txt" );
+    //TODO add graph + taylor + kasatelnaya
+
+    print_file( "docs/end.txt" );
 
     printdoc( "\\end{document}" );
 
@@ -187,5 +198,5 @@ exit_gener ( bool do_proceed )
     docs_out = 0;
 
     system( "tectonic docs/docs.tex" );
-    system( "open docs/docs.pdf" );//FIXME incorrect command
+    system( "open docs/docs.pdf" );
 }

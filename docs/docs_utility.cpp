@@ -106,8 +106,6 @@ print_function ( node* curr )
 {
     assert( curr );
 
-    bool sequence = ( curr->type == OPERATION_CODE ) ? func_seq( curr ) : true;
-
     printdoc( "( " );
     switch( curr->type )
     {

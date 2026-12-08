@@ -1,39 +1,83 @@
 #include <assert.h>
 #include <cmath>
-#include <math.h>
+#include <cstddef>
 
-#include "../diff_config.h"
-#include "../utility/mmu.h"
-
+#include "calculate.h"
 
 
-static float
-calc_func( node* curr )
+
+static bool
+calc_func( node* curr, double* result )
 {
-    if ( curr->type == OPERATION_CODE && curr->left->type == CONST_CODE )
+    assert( curr );
+    assert( result );
+
+    if ( curr->type != OPERATION_CODE || !curr->left || curr->left->type != CONST_CODE )
+        return false;
+
+    double left = curr->left->data.konst;
+
+    switch ( curr->data.opera )
     {
-        switch ( curr->data.opera )//TODO maybe add choosing func by the func pointer?
+        case SIN_CODE:
+            if ( curr->right )
+                return false;
+            *result = std::sin( left );
+            return true;
+
+        case COS_CODE:
+            if ( curr->right )
+                return false;
+            *result = std::cos( left );
+            return true;
+
+        case TAN_CODE:
+            if ( curr->right )
+                return false;
+            *result = std::tan( left );
+            return true;
+
+        case CTG_CODE:
+            if ( curr->right )
+                return false;
+            *result = 1.0 / std::tan( left );
+            return true;
+
+        default:
+            if ( !curr->right || curr->right->type != CONST_CODE )
+                return false;
+
+            double right = curr->right->data.konst;
+            switch ( curr->data.opera )
             {
-                case LOG_CODE: return log( curr->left->data.konst );
-                case SIN_CODE: return sin( curr->left->data.konst );;
-                case COS_CODE: return cos( curr->left->data.konst );;
-                case TAN_CODE: return tan( curr->left->data.konst );;
-                case CTG_CODE: return 1 / tan( curr->left->data.konst );
+                case SUM_CODE:
+                    *result = left + right;
+                    return true;
+
+                case DIF_CODE:
+                    *result = left - right;
+                    return true;
+
+                case MUL_CODE:
+                    *result = left * right;
+                    return true;
+
+                case DIV_CODE:
+                    *result = left / right;
+                    return true;
+
+                case POW_CODE:
+                    *result = std::pow( left, right );
+                    return true;
+
+                case LOG_CODE:
+                    *result = std::log( right ) / std::log( left );
+                    return true;
+
                 default:
-                    if ( curr->right && curr->right->type != CONST_CODE )
-                        return NAN;
-                    switch( curr->data.opera )
-                    {
-                        case '+': return      curr->left->data.konst + curr->right->data.konst;
-                        case '-': return      curr->left->data.konst - curr->right->data.konst;
-                        case '*': return      curr->left->data.konst * curr->right->data.konst;
-                        case '/': return      curr->left->data.konst / curr->right->data.konst;
-                        case '^': return pow( curr->left->data.konst , curr->right->data.konst );
-                        default:  return NAN;
-                    }
+                    return false;
             }
     }
-    return NAN;
 }
 
 
@@ -77,47 +121,116 @@ input_func ( node* curr, char variable, float val )
 }
 
 
-void
-simplify_func ( node* top, node* curr )
+static void
+set_constant ( node* curr, double value )
 {
     assert( curr );
 
-    if ( curr->type == OPERATION_CODE && curr->left )
-    {
-        if ( curr->order == 1 && curr->left->type == CONST_CODE && curr->right->type == CONST_CODE )
-        {
-            curr->data.konst = calc_func( curr );
-            curr->type = CONST_CODE;
-        }
-        else if ( curr->left->type == CONST_CODE && curr->left->data.konst == 0 &&
-                ( curr->data.opera ==   MUL_CODE || curr->data.opera == DIV_CODE ) )
-        {
-            curr->data.konst = 0;
-            curr->type = CONST_CODE;
-        }
-        else if ( curr->right->type == CONST_CODE && curr->right->data.konst == 0 )
-        {
-            if ( curr->right->data.opera == DIV_CODE )
-            {
-                curr->data.konst = INFINITY;
-                curr->type = CONST_CODE;
-            }
-            if ( curr->right->data.opera == MUL_CODE )
-            {
-                curr->data.konst = 0;
-                curr->type = CONST_CODE;
-            }
-        }
-        else
-        {
-            if ( curr->left->type == OPERATION_CODE )
-                simplify_func( top, curr->left );
-            if ( curr->right && curr->right->type == OPERATION_CODE )
-                simplify_func( top, curr->right );
+    curr->data.konst = value;
+    curr->type = CONST_CODE;
+    curr->left = nullptr;
+    curr->right = nullptr;
+    curr->order = 0;
+}
 
-            size_t quantity = 0;
-            count_order( curr, &quantity );
-            simplify_func( top, curr );
-        }
+
+static bool
+is_constant ( node* curr, double value )
+{
+    return curr && curr->type == CONST_CODE && curr->data.konst == value;
+}
+
+
+static void
+replace_node ( node* curr, node* replacement )
+{
+    assert( curr );
+    assert( replacement );
+
+    *curr = *replacement;
+}
+
+
+static void
+simplify_node ( node* curr )
+{
+    assert( curr );
+
+    if ( curr->type != OPERATION_CODE )
+        return;
+
+    if ( curr->left )
+        simplify_node( curr->left );
+    if ( curr->right )
+        simplify_node( curr->right );
+
+    if ( !curr->left )
+        return;
+
+    if ( curr->data.opera != SIN_CODE && curr->data.opera != COS_CODE &&
+         curr->data.opera != TAN_CODE && curr->data.opera != CTG_CODE && !curr->right )
+        return;
+
+    double value = 0;
+    if ( calc_func( curr, &value ) )
+    {
+        set_constant( curr, value );
+        return;
     }
+
+    switch ( curr->data.opera )
+    {
+        case SUM_CODE:
+            if ( is_constant( curr->left, 0 ) )
+                replace_node( curr, curr->right );
+            else if ( is_constant( curr->right, 0 ) )
+                replace_node( curr, curr->left );
+            break;
+
+        case DIF_CODE:
+            if ( is_constant( curr->right, 0 ) )
+                replace_node( curr, curr->left );
+            break;
+
+        case MUL_CODE:
+            if ( is_constant( curr->left, 0 ) || is_constant( curr->right, 0 ) )
+                set_constant( curr, 0 );
+            else if ( is_constant( curr->left, 1 ) )
+                replace_node( curr, curr->right );
+            else if ( is_constant( curr->right, 1 ) )
+                replace_node( curr, curr->left );
+            break;
+
+        case DIV_CODE:
+            if ( is_constant( curr->left, 0 ) )
+                set_constant( curr, 0 );
+            else if ( is_constant( curr->right, 1 ) )
+                replace_node( curr, curr->left );
+            break;
+
+        case POW_CODE:
+            if ( is_constant( curr->right, 0 ) )
+                set_constant( curr, 1 );
+            else if ( is_constant( curr->right, 1 ) )
+                replace_node( curr, curr->left );
+            else if ( is_constant( curr->left, 1 ) )
+                set_constant( curr, 1 );
+            break;
+
+        default:
+            break;
+    }
+}
+
+
+void
+simplify_func ( node* top, node* curr )
+{
+    assert( top );
+    assert( curr );
+
+    simplify_node( curr );
+
+    size_t quantity = 0;
+    count_order( top, &quantity );
 }

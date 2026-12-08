@@ -10,26 +10,8 @@
 #include "../debug/utilities.h"
 #include "dsl.h"
 #include "../docs/generate.h"
+#include "../calculate/calculate.h"
 
-
-
-size_t
-count_order ( node* curr, size_t* quantity )
-{
-    assert( curr );
-
-    size_t temp = 0;
-    ( *quantity )++;
-
-    if ( curr->left )
-        temp = 1 + count_order( curr->left, quantity );
-
-    if ( curr->right )
-        temp = fmax( temp, 1 + count_order( curr->right, quantity ) );
-
-    curr->order = temp;
-    return temp;
-}
 
 
 static bool
@@ -60,7 +42,6 @@ get_diff ( diff_man* man, node* curr, bool need_docs )
     assert( man );
     checkptr( man->status, "ignore_diff" );
 
-    data_type temp;
 
     bool docs_needed = generate_docs( need_docs, curr );
     switch ( curr->type )

@@ -160,7 +160,6 @@ read_elem ( diff_man* man, char** pos, const char* end  )
     if ( *pos >= end ) return nullptr;
     //----------Initialization-------------
     char opera[ MAX_OPERATOR_LENGTH ] = "";
-    int temp = 0;
     int count = 0;
     data_type opera_hld = { .opera = 0 };
     node* left = 0;

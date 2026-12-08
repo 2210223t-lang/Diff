@@ -13,4 +13,4 @@ bool
 generate_docs ( bool do_proceed, node* before );
 
 void
-exit_gener ( bool do_proceed );
+exit_gener ( diff_man* man, bool do_proceed );

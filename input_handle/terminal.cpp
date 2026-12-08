@@ -30,7 +30,6 @@ static int
 destr_man ( diff_man* man )
 {
     assert( man );
-    int res = 0;
 
     if ( free_mmu( man ) == Failure_Diff || man->status == false )
         return Failure_Diff;
@@ -74,7 +73,7 @@ terminal_proceed ( int argc, char** argv )
     if ( handle_paint( &man ) == Failure_Diff )
         return;
 
-    exit_gener( man.need_docs );
+    exit_gener( &man, man.need_docs );
 
     if ( destr_man( &man ) == Failure_Diff )
         printdb( "Program exited with few errors, check log-file" );
