@@ -105,7 +105,6 @@ free_zone ( zone_man* zone )
             free( zone->zones[ i ].data );
 
         free( zone->zones );
-
         return Success_Diff;
     }
 

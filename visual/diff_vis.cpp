@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <limits.h>
-#include <stdio.h>
+#include <stdlib.h>
 #include <stdlib.h>
 
 #include "../debug/log.h"
@@ -32,7 +32,7 @@ print_label ( FILE* out, const node* curr )
 
     switch( curr->type )
     {
-        case CONST_CODE: fprintf( out, "%f", curr->data.konst ); break;
+        case CONST_CODE: fprintf( out, "%g", curr->data.konst ); break;
         case VARIABLE_CODE: putc( curr->data.varia, out );       break;
         case OPERATION_CODE:
             switch ( curr->data.opera )
@@ -64,16 +64,15 @@ dump_node ( node* curr, FILE* file, size_t* id )
     if ( curr->left )
     {
         fprintf( file, "  n%zu -> n%zu [ color = \"#05ee5a\", label=\"%s\"];\n",
-                    curr_id, *id, "yup" );
+                    curr_id, *id, "left" );
         dump_node( curr->left, file, id );
     }
     if ( curr->right )
     {
         fprintf( file, "  n%zu -> n%zu [ color = \"#05ee5a\", label=\"%s\"];\n",
-                    curr_id, *id, "nope" );
+                    curr_id, *id, "right" );
         dump_node( curr->right, file, id );
     }
-
 }
 
 
