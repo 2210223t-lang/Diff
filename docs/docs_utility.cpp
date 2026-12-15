@@ -11,7 +11,8 @@ bool
 func_seq ( node* curr )
 {
     if ( curr->type == OPERATION_CODE &&
-       ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE || curr->data.opera == DIF_CODE || curr->data.opera == POW_CODE ) )
+       ( curr->data.opera == SUM_CODE || curr->data.opera == MUL_CODE ||
+         curr->data.opera == DIF_CODE || curr->data.opera == POW_CODE ) )
         return true;
 
     return false;
@@ -42,7 +43,7 @@ print_function_label ( int code )
             printdoc( "\\cot" );
             break;
         case LOG_CODE:
-            printdoc( "\\log{" );
+            printdoc( "\\log_{" );
             break;
         case DIV_CODE:
             printdoc( "\\frac{" );

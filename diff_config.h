@@ -22,6 +22,7 @@ const char CONST_CODE     = 3;
 
 //-----------Global const------------
 const size_t MAX_OPERATOR_LENGTH = 5;
+const size_t TAYLOR_DEPTH = 5;
 //-----------------------------------
 
 enum
@@ -65,6 +66,7 @@ node
     node*     left;
     node*    right;
     int       type;
+    bool have_bracket;
 };
 
 struct
@@ -100,6 +102,7 @@ diff_man
 {
     tree_diff func;
     tree_diff deri;
+    tree_diff tayl;
     mmu diff_mmu;
     bool status;
     bool need_docs;

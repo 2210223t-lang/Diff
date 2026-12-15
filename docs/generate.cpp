@@ -66,6 +66,7 @@ print_file ( const char* filename )
     fprintf( docs_out, "%s", data );
 
     munmap( data, Getsize( fd ) );
+    close( fd );
     return Success_Diff;
 }
 
@@ -138,6 +139,7 @@ start_gener ( bool do_proceed, node* top )
                        "\\usepackage{amsmath}\n"
                        "\\usepackage{hyperref}\n\n"
                        "\\begin{document}\n"
+                       "\\usepackage{graphicx}\n"
                        "\\newcommand{\\CosmicFunction}{" );
 
     print_function( top );
@@ -147,6 +149,23 @@ start_gener ( bool do_proceed, node* top )
     srand( time( NULL ) );
 
     return Success_Diff;
+}
+
+
+
+
+
+static void
+generate_pic ( diff_man* man )
+{
+    assert( man );
+
+
+    printdoc( "\\begin{figure}[ht]\n"
+              "\\centering\n"
+              "\\includegraphics[width=\\linewidth]{docs/cosmology.png}\n"
+              "\\caption{The function, its tangent, and its second-order Taylor approximation.}\n"
+              "\\end{figure}\n\n" );
 }
 
 
@@ -181,7 +200,7 @@ exit_gener ( diff_man* man, bool do_proceed )
     if ( !do_proceed )
         return;
 
-    simplify_func( man->deri.top, man->deri.top );
+    simplify_func( man->deri.top );
 
     printdoc( "\\subsection{ Result }The result function is: \\(" );
     print_function( man->deri.top );

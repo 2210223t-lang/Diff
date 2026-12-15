@@ -9,6 +9,7 @@
 #include "../derivative/derivative.h"
 #include "../visual/diff_vis.h"
 #include "../docs/generate.h"
+#include "../derivative/taylor.h"
 ////g for graph
 ////d for docs
 
@@ -62,12 +63,16 @@ terminal_proceed ( int argc, char** argv )
                 return;
         }
     }
-    if ( handle_read( &man ) == Failure_Diff )
+    if ( handle_read( &man ) == Failure_Diff  )
         return;
 
-    start_gener( man.need_docs, man.func.top );
+    if ( start_gener( man.need_docs, man.func.top ) == Failure_Diff )
+        return;
 
     if ( handle_diff( &man ) == Failure_Diff )
+        return;
+
+    if ( handle_taylor( &man ) == Failure_Diff )
         return;
 
     if ( handle_paint( &man ) == Failure_Diff )

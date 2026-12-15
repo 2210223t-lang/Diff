@@ -6,7 +6,7 @@
 
 
 
-static bool
+bool
 calc_func( node* curr, double* result )
 {
     assert( curr );
@@ -105,7 +105,7 @@ input_func ( node* curr, char variable, float val )
 {
     assert( curr );
 
-    if ( curr->type == VARIABLE_CODE && curr->data.opera == variable )
+    if ( curr->type == VARIABLE_CODE && ( !variable || curr->data.opera == variable ) )
     {
         curr->type = CONST_CODE;
         curr->data.konst = val;
@@ -224,12 +224,11 @@ simplify_node ( node* curr )
 
 
 void
-simplify_func ( node* top, node* curr )
+simplify_func ( node* top )
 {
     assert( top );
-    assert( curr );
 
-    simplify_node( curr );
+    simplify_node( top );
 
     size_t quantity = 0;
     count_order( top, &quantity );

@@ -35,8 +35,8 @@ check_konst ( node* curr )
 }
 
 
-static node*
-get_diff ( diff_man* man, node* curr, bool need_docs )
+node*
+get_diff ( diff_man* man, node* curr, bool need_docs, char variable )
 {
     assert( curr );
     assert( man );
@@ -47,7 +47,11 @@ get_diff ( diff_man* man, node* curr, bool need_docs )
     switch ( curr->type )
     {
         case     CONST_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 0 }, 0, 0 );
-        case  VARIABLE_CODE: return NewNode( man, CONST_CODE, data_type{ .konst = 1 }, 0, 0 );
+        case  VARIABLE_CODE:
+            if ( variable != '\0' )
+                if ( curr->data.varia != variable )
+                    return __KON( 0 );
+            return NewNode( man, CONST_CODE, data_type{ .konst = 1 }, 0, 0 );
         case OPERATION_CODE:
             switch ( curr->data.opera )//TODO maybe add choosing func by the func pointer?
             {
@@ -68,8 +72,8 @@ get_diff ( diff_man* man, node* curr, bool need_docs )
                         return __DDIV( __LN( curr->right ), __LN( curr->left ) );
                 case SIN_CODE: return __MUL( __DL, __COS( __CL ) );
                 case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
-                case TAN_CODE: return __DIV( __DL, __MUL( __COS( __CL ), __COS( __CL ) ) );
-                case CTG_CODE: return __DIV( __MUL( __KON( -1 ), __DL ), __MUL( __SIN( __CL ), __SIN( __CL ) ) );
+                case TAN_CODE: return __DIV( __DL, __SQR( __COS( __CL ) ) );
+                case CTG_CODE: return __DIV( __MUL( __KON( -1 ), __DL ), __SQR( __SIN( __CL ) ) );
 
                 default:
                     man->status = false;
@@ -89,10 +93,17 @@ int
 handle_diff ( diff_man* man )
 {
     assert( man );
-
     checki( man->status, "ignore_diff" );
 
-    man->deri.top = get_diff( man, man->func.top, man->need_docs );
+    char ans[ 5 ] = "";
+
+    printf( "If you want to find derivative of 1 variable, type variable.\n"
+            "Otherwise print nope.\n" );
+    scanf( "%4s", ans );
+
+    if ( *( ans + 1 ) != '\0' )
+        *ans = '\0';
+    man->deri.top = get_diff( man, man->func.top, man->need_docs, *ans );
 
     if ( man->status )
     {

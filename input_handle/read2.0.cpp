@@ -17,8 +17,11 @@ char* s = nullptr;
 
 
 
-node*
-get_e ( diff_man* man, char** c );
+static node*
+get_e ( diff_man* man, char** c, const char* st );
+
+static node*
+get_f ( diff_man* man, char** c, const char* st );
 
 
 static void
@@ -38,9 +41,12 @@ cmp_comm ( char** c, const char* func )
 {
     int i = 0;
     bool res = true;
-    while (  i++ < strlen( func ) && res )
+    while (  i < strlen( func ) && res )
+    {
         if ( *( *c + i ) != *( func + i ) )
             res = false;
+        i++;
+    }
 
     if ( res )
         *c += strlen( func );
@@ -92,18 +98,19 @@ find_func ( char** c, bool* one_param )
 
 
 static node*
-get_v ( diff_man* man, char** c )
+get_v ( diff_man* man, char** c, const char* st )
 {
     assert( man );
     assert( c );
     assert( *c );
+    assert( st );
 
     return NewNode( man, VARIABLE_CODE, {.varia = *( ( *c )++ ) }, nullptr, nullptr );
 }
 
 
 static node*
-get_n ( diff_man* man, char** c )
+get_n ( diff_man* man, char** c, const char* st )
 {
     assert( man );
     assert( c );
@@ -125,87 +132,132 @@ get_n ( diff_man* man, char** c )
             ( *c )++;
         }
         else if ( **c == '.' )
-            abort();
+        {
+            printlg( "Error: incorrect formula in position %d\n\n", *c - st );
+            return nullptr;
+        }
     }
     return NewNode( man, CONST_CODE, { .konst = val / pow( 10, power ) }, nullptr, nullptr );
 }
 
 
 static node*
-get_p ( diff_man* man, char** c )
+get_p ( diff_man* man, char** c, const char* st )
 {
+    assert( man );
+    assert( c );
+
+    node* val = nullptr;
+
     if ( **c == '(' )
     {
         ( *c )++;
         skip_spaces( man, c );
-        node* val = get_e( man, c );
+        checkptr( val = get_e( man, c, st ), "ignore_diff" );
         skip_spaces( man, c );
-        assert( **c == ')' );
+        checkptr( **c == ')', "Error: missing final quote." );
         ( *c )++;
+        val->have_bracket = true;
         return val;
     }
     else if ( isalpha( **c ) )
-        return get_v( man, c );
+    {
+        return get_f( man, c, st );
+    }
+    else if ( **c <= '9' && **c >= '0' )
+        return get_n( man, c, st );
     else
-        return get_n( man, c );
+    {
+        printlg( "Error in %d position.\n", *c - st );
+        return nullptr;
+    }
 }
 
 
 static node*
-get_f ( diff_man* man, char** c )
+get_f ( diff_man* man, char** c, const char* st )
 {
 
     bool one_param = false;
+    node* val = nullptr;
     int code = find_func( c, &one_param );
     skip_spaces( man, c );
 
     if ( code != NOT_AN_OPERA )
     {
-        node* val = get_p( man, c );
+        checkptr( val = get_p( man, c, st ), "ignore_diff" );
         node* val2 = nullptr;
         if ( !one_param )
         {
-            val2 = get_p( man, c );
+            val2 = get_p( man, c, st );
             skip_spaces( man, c );
         }
         return NewNode( man, OPERATION_CODE, {.opera = code }, val, val2 );
     }
     else
-        return get_p( man, c );
+        return get_v( man, c, st );
 }
 
 
 static node*
-get_t ( diff_man* man, char** c )
+get_pow ( diff_man* man, char** c, const char* st )
 {
-    node* val = get_p( man, c );
+    node* val = get_p( man, c, st );
     skip_spaces( man, c );
+
+    if ( **c == '^' )
+    {
+        ( *c )++;
+        skip_spaces( man, c );
+
+        node* val2 = get_pow( man, c, st );
+        if ( !val || !val2 )
+            return nullptr;
+
+        val = NewNode( man, OPERATION_CODE, {.opera = POW_CODE }, val, val2 );
+    }
+
+    return val;
+}
+
+
+static node*
+get_t ( diff_man* man, char** c, const char* st )
+{
+    node* val = get_pow( man, c, st );
+    checkptr( val, "ignore_diff" );
+    skip_spaces( man, c );
+    node* val2 = nullptr;
 
     while ( **c == '*' || **c == '/' )
     {
         char *backup = *c;
         ( *c )++;
         skip_spaces( man, c );
+        checkptr( val2 = get_pow( man, c, st ), "ignore_diff" );
 
         if ( *backup == '*' )
-            val = NewNode( man, OPERATION_CODE, {.varia = '*' }, val, get_p( man, c ) );
+            val = NewNode( man, OPERATION_CODE, {.varia = '*' }, val, val2 );
         else
-            val = NewNode( man, OPERATION_CODE, {.varia = '/' }, val, get_p( man, c ) );
+            val = NewNode( man, OPERATION_CODE, {.varia = '/' }, val, val2 );
     }
     return val;
 }
 
 
 node*
-get_e ( diff_man* man, char** c )
+get_e ( diff_man* man, char** c, const char* st )
 {
-    node* val = get_t( man, c );
+    node* val = get_t( man, c, st );
+    skip_spaces( man, c );
 
     while ( **c == '+' || **c == '-' )
     {
         char *backup = *c;
         ( *c )++;
-        node* val2 = get_t( man, c );
+        skip_spaces( man, c );
+        node* val2 = get_t( man, c, st );
+        skip_spaces( man, c );
 
         if ( *backup == '+' )
             val = NewNode( man, OPERATION_CODE, {.opera = '+'}, val, val2 );
@@ -220,14 +272,14 @@ node*
 get_g ( diff_man* man, char *str )
 {
     double val = 0;
-    char* s = str;
+
     char* c = str;
-    return get_e( man, &c );
+    return get_e( man, &c, c );
 }
 
 
 int
-handle_read2 ( diff_man* man )
+handle_read ( diff_man* man )
 {
     assert( man );
     checki( man->status, "ignore_diff" );
@@ -243,7 +295,6 @@ handle_read2 ( diff_man* man )
 
     char* data = ( char* ) mmap( NULL, size, PROT_READ, MAP_PRIVATE, fd, 0 );
     checki( ( data != MAP_FAILED ), "Error: can't mmap source file." );
-    char* cursor = data;
     close( fd );
 
     man->func.top = get_g( man, data );
