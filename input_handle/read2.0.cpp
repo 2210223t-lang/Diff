@@ -289,7 +289,7 @@ handle_read ( diff_man* man )
     scanf( "%127s", filename );
 
     int fd = open( filename, O_RDONLY );
-    checki( fd, "Error: can't open source file." );
+    checki( fd != -1 , "Error: can't open source file." );
 
     size_t size = Getsize( fd );
 

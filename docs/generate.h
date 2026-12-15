@@ -6,7 +6,7 @@
 void
 printdoc ( const char* text, ... );
 
-int
+DIFF_ERROR
 start_gener ( bool do_proceed, node* top );
 
 bool

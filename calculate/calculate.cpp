@@ -43,6 +43,10 @@ calc_func( node* curr, double* result )
             *result = 1.0 / std::tan( left );
             return true;
 
+        case LN_CODE:
+            *result = log( left );
+            return true;
+
         default:
             if ( !curr->right || curr->right->type != CONST_CODE )
                 return false;
@@ -100,24 +104,49 @@ count_order ( node* curr, size_t* quantity )
 }
 
 
-void
-input_func ( node* curr, char variable, float val )
+bool
+input_func ( const node* curr, char variable, double val, double* result )
 {
-    assert( curr );
+    if ( !curr || !result )
+        return false;
 
-    if ( curr->type == VARIABLE_CODE && ( !variable || curr->data.opera == variable ) )
+    if ( curr->type == CONST_CODE )
     {
-        curr->type = CONST_CODE;
-        curr->data.konst = val;
+        *result = curr->data.konst;
+        return true;
+    }
+    if ( curr->type == VARIABLE_CODE )
+    {
+        if ( variable && curr->data.varia != variable )
+            return false;
+
+        *result = val;
+        return true;
     }
 
-    if ( curr->type == OPERATION_CODE )
-    {
-        if ( curr->left )
-            input_func( curr->left,  variable, val );
-        if ( curr->right )
-            input_func( curr->right, variable, val );
-    }
+    if ( curr->type != OPERATION_CODE )
+        return false;
+
+    node left = {};
+    node right = {};
+    node op = {};
+
+    left.type = CONST_CODE;
+    right.type = CONST_CODE;
+
+    if ( !input_func( curr->left, variable, val, &left.data.konst ) )
+        return false;
+
+    if ( curr->right )
+        if ( !input_func( curr->right, variable, val, &right.data.konst ) )
+            return false;
+
+    op.type = OPERATION_CODE;
+    op.data = curr->data;
+    op.left = &left;
+    op.right = curr->right ? &right : nullptr;
+
+    return calc_func( &op, result );
 }
 
 

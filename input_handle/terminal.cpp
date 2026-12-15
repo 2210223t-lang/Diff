@@ -27,7 +27,7 @@ init_man ( diff_man* man )
 }
 
 
-static int
+static DIFF_ERROR
 destr_man ( diff_man* man )
 {
     assert( man );

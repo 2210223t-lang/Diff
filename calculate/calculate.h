@@ -10,8 +10,8 @@ count_order ( node* curr, size_t* quantity );
 void
 simplify_func ( node* top );
 
-void
-input_func ( node* curr, char variable, float val );
+bool
+input_func ( const node* curr, char variable, double val, double* result );
 
 bool
 calc_func( node* curr, double* result );

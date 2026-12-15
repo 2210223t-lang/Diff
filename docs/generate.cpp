@@ -35,11 +35,49 @@ static char phrases_stable[ count_phrase ][ max_phrase ] = {//TODO add more phra
 };
 
 
+void
+printdoc ( const char* text, ... );
 
-static short
+
+static void
+paint_func_gnu ( diff_man* man)
+{
+
+    FILE* stream = fopen( "docs/plot.gp", "w" );
+    if ( !stream )
+        return;
+
+    fprintf( stream, "set terminal pngcairo size 1200,800\n"
+                     "set output \"docs/cosmology.png\"\n\n"
+                     "set xrange [0.5:1.5]\n"
+                     "set yrange [-2:2]\n"
+                     "set grid\n"
+                     "set xlabel \"x\"\n"
+                     "set ylabel \"y\"\n\n"
+
+                     "f(x) = " );
+    print_func_gnu( stream, man->func.top );
+    fprintf( stream, "\ntaylor(x) = " );
+    print_func_gnu( stream, man->deri.top );
+    fprintf( stream, "\ntangent(x) = " );
+    print_func_gnu( stream, man->tayl.top );//FIXME add tangent mb
+
+    fprintf( stream, "\nplot f(x) with lines title \"Function\", "
+                     "taylor(x) with lines title \"Taylor\", "
+                     "tangent(x) with lines title \"Tangent\"\n"
+                     "unset output\n" );
+
+    fclose( stream );
+
+    system( "gnuplot docs/plot.gp" );
+    printdoc( "\\includegraphics[width=\\linewidth]{cosmology.png}" );
+}
+
+
+static uint64_t
 determine_speech( void )
 {
-    short res = rand();
+    uint64_t res = rand();
     return res % count_phrase;
 }
 
@@ -54,7 +92,7 @@ Getsize( int fd )
 }
 
 
-static int
+static DIFF_ERROR
 print_file ( const char* filename )
 {
     int fd = open( filename, O_RDONLY );
@@ -63,7 +101,7 @@ print_file ( const char* filename )
     char* data = ( char* ) mmap( NULL, Getsize( fd ), PROT_READ, MAP_PRIVATE, fd, 0 );
     checki( ( data != MAP_FAILED ), "Error: can't mmap docs file." );
 
-    fprintf( docs_out, "%s", data );
+    fwrite( data, 1, Getsize( fd ), docs_out );
 
     munmap( data, Getsize( fd ) );
     close( fd );
@@ -126,7 +164,7 @@ print_theorem ( size_t depth )
 }
 
 
-int
+DIFF_ERROR
 start_gener ( bool do_proceed, node* top )
 {
     if ( !do_proceed )
@@ -138,8 +176,8 @@ start_gener ( bool do_proceed, node* top )
     fprintf( docs_out, "\\documentclass[12pt]{article}\n"
                        "\\usepackage{amsmath}\n"
                        "\\usepackage{hyperref}\n\n"
-                       "\\begin{document}\n"
                        "\\usepackage{graphicx}\n"
+                       "\\begin{document}\n"
                        "\\newcommand{\\CosmicFunction}{" );
 
     print_function( top );
@@ -207,7 +245,7 @@ exit_gener ( diff_man* man, bool do_proceed )
     printdoc( "\\)\n\n" );
 
     print_file( "docs/middle.txt" );
-    //TODO add graph + taylor + kasatelnaya
+    paint_func_gnu( man );
 
     print_file( "docs/end.txt" );
 

@@ -2,5 +2,5 @@
 
 #include "../diff_config.h"
 
-int
+DIFF_ERROR
 handle_paint ( diff_man* man );

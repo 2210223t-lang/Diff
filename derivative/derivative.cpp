@@ -62,6 +62,8 @@ get_diff ( diff_man* man, node* curr, bool need_docs, char variable )
                 case '^':
                     if ( __CR->type == CONST_CODE )
                         return __MUL( __CR, __MUL( __DL, __POW( __CL, __KON( __CR->data.konst - 1 ) ) ) );
+                    else if ( __CL->type == CONST_CODE )
+                        return __MUL( __POW( __CL, __CR ), __MUL( __LN( __CL ), __DR ) );
                     else
                         return __MUL( __POW( __CL, __CR ),
                                __ADD( __MUL( __DR, __LN( __CL ) ), __DIV( __MUL( __CR, __DL ), __CL ) ) );
@@ -74,6 +76,7 @@ get_diff ( diff_man* man, node* curr, bool need_docs, char variable )
                 case COS_CODE: return __MUL( __DL, __NEG( __SIN( __CL ) ) );
                 case TAN_CODE: return __DIV( __DL, __SQR( __COS( __CL ) ) );
                 case CTG_CODE: return __DIV( __MUL( __KON( -1 ), __DL ), __SQR( __SIN( __CL ) ) );
+                case LN_CODE: return __DLN( curr->left );
 
                 default:
                     man->status = false;
@@ -89,13 +92,18 @@ get_diff ( diff_man* man, node* curr, bool need_docs, char variable )
 }
 
 
-int
+DIFF_ERROR
 handle_diff ( diff_man* man )
 {
     assert( man );
     checki( man->status, "ignore_diff" );
 
     char ans[ 5 ] = "";
+    int count = 0;
+    man->deri.top = man->func.top;
+
+    printf( "Which order do you want to calculate: " );
+    scanf( "%d", &count );
 
     printf( "If you want to find derivative of 1 variable, type variable.\n"
             "Otherwise print nope.\n" );
@@ -103,7 +111,8 @@ handle_diff ( diff_man* man )
 
     if ( *( ans + 1 ) != '\0' )
         *ans = '\0';
-    man->deri.top = get_diff( man, man->func.top, man->need_docs, *ans );
+    for ( int i = 0; i < count; i++ )
+        man->deri.top = get_diff( man, man->deri.top, man->need_docs, *ans );
 
     if ( man->status )
     {

@@ -5,10 +5,11 @@
 
 node*
 locate_elem ( diff_man* man );
-int
+
+DIFF_ERROR
 free_mmu ( diff_man* data );
 
-int
+DIFF_ERROR
 init_mmu ( diff_man* data );
 
 node*

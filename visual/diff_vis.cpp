@@ -76,7 +76,7 @@ dump_node ( node* curr, FILE* file, size_t* id )
 }
 
 
-static int
+static DIFF_ERROR
 dump_proceed ( node* top, const char* filename_out )
 {
     assert( top );
@@ -98,7 +98,7 @@ dump_proceed ( node* top, const char* filename_out )
 
 
 
-int
+DIFF_ERROR
 handle_paint ( diff_man* man )
 {
     assert( man );

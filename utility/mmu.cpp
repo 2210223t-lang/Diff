@@ -8,7 +8,7 @@
 
 
 //-------------------Initialization----------------------
-int
+DIFF_ERROR
 init_mmu ( diff_man* man )
 {
     assert( man );
@@ -35,25 +35,31 @@ init_mmu ( diff_man* man )
     ptr->quantity = 1;
     ptr->zones[ 0 ].quantity = 0;
     man->diff_mmu.stat = true;
+    ptr->capacity = 1;
 
     return Success_Diff;
 }
 
 
 //---------------Locating--------------
-static int
+static DIFF_ERROR
 add_zone ( zone_man* ptr )
 {
     assert( ptr );
 
-    zone* temp = ( zone* ) realloc( ptr->zones, sizeof ( zone ) * ( 1 + ptr->quantity ) );
-    checki( temp, "Failure: can't reallocate mmu's zone" );
-    ptr->zones = temp;
+    if ( ptr->capacity <= ptr->quantity )
+    {
+        zone* temp = ( zone* ) realloc( ptr->zones, sizeof ( zone ) * 2 * ptr->capacity );
+        fprintf( stderr, "%zu\n", ptr->capacity );
+        checki( temp, "Failure: can't reallocate mmu's zone." );
+        ptr->zones = temp;
+        ptr->capacity *= 2;
+    }
 
     node* temp_arr = ( node* ) calloc( ZONE_MAX_QUANTITY, sizeof( node ) );
-    checki( temp_arr, "Failure: can't locate new zone for mmu" );
-    ptr->zones[ ptr->quantity ].data = temp_arr;
+    checki( temp_arr, "Failure: can't locate new zone for mmu." );
 
+    ptr->zones[ ptr->quantity ].data = temp_arr;
     ptr->zones[ ptr->quantity++ ].quantity = 0;
 
     return Success_Diff;
@@ -69,7 +75,8 @@ find_space ( zone_man* ptr )
         if ( add_zone( ptr ) == Failure_Diff )
             return nullptr;
 
-    return ptr->zones[ ptr->quantity - 1 ].data + ( ptr->zones[ ptr->quantity - 1 ].quantity++ );
+    return ptr->zones[ ptr->quantity - 1 ].data +
+         ( ptr->zones[ ptr->quantity - 1 ].quantity++ );
 }
 
 
@@ -94,7 +101,7 @@ locate_elem ( diff_man* man )
 
 
 //--------------------Destroying----------------------
-static int
+static DIFF_ERROR
 free_zone ( zone_man* zone )
 {
     assert( zone );
@@ -112,7 +119,7 @@ free_zone ( zone_man* zone )
 }
 
 
-int
+DIFF_ERROR
 free_mmu ( diff_man* data )
 {
     assert( data );
@@ -127,8 +134,6 @@ free_mmu ( diff_man* data )
 
 
 //------------------Some stuff-------------
-
-
 node*
 NewNode ( diff_man* man, int type, data_type value, node* left, node* right )
 {

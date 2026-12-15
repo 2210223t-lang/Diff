@@ -3,7 +3,7 @@
 #include "../diff_config.h"
 
 
-int
+DIFF_ERROR
 handle_diff ( diff_man* man );
 
 

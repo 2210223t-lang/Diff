@@ -39,6 +39,7 @@ operation_codes
     DIF_CODE = '-',
     POW_CODE = '^',
     DIV_CODE = '/',
+    LN_CODE = 'n',
 };
 
 enum
@@ -48,7 +49,6 @@ DIFF_ERROR
     Failure_Diff = -1,
 };
 
-
 union
 data_type
 {
@@ -56,7 +56,6 @@ data_type
     int   varia;
     int   opera;
 };
-
 
 struct
 node
@@ -81,6 +80,7 @@ zone_man
 {
     zone* zones;
     size_t quantity;
+    size_t capacity;
 };
 
 struct

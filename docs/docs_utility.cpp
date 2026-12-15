@@ -39,6 +39,9 @@ print_function_label ( int code )
         case TAN_CODE:
             printdoc( "\\tan" );
             break;
+        case LN_CODE:
+            printdoc( "\\ln" );
+            break;
         case CTG_CODE:
             printdoc( "\\cot" );
             break;
@@ -102,7 +105,7 @@ handle_func_out ( node* curr )
 }
 
 
-int
+DIFF_ERROR
 print_function ( node* curr )
 {
     assert( curr );
@@ -116,7 +119,7 @@ print_function ( node* curr )
             return Success_Diff;
 
         case CONST_CODE:
-            printdoc( "%.2f", curr->data.konst );
+            printdoc( "%g", curr->data.konst );
             printdoc( " )" );
             return Success_Diff;
 

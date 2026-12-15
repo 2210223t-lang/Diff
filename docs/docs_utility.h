@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdio.h>
+
 #include "../diff_config.h"
 
 
@@ -11,5 +13,8 @@
 bool
 func_seq ( node* curr );
 
-int
+DIFF_ERROR
 print_function ( node* curr );
+
+DIFF_ERROR
+print_func_gnu ( FILE* stream, const node* curr );
