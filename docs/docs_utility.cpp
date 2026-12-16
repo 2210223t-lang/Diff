@@ -110,22 +110,22 @@ print_function ( node* curr )
 {
     assert( curr );
 
-    printdoc( "( " );
+    printdoc( "\\left( " );
     switch( curr->type )
     {
         case OPERATION_CODE:
             checki( ( handle_func_out( curr ) == Success_Diff ), "Error: incorrect func handling return value" );
-            printdoc( " )" );
+            printdoc( " \\right)" );
             return Success_Diff;
 
         case CONST_CODE:
             printdoc( "%g", curr->data.konst );
-            printdoc( " )" );
+            printdoc( " \\right)" );
             return Success_Diff;
 
         case VARIABLE_CODE:
             printdoc( "%c", curr->data.varia );
-            printdoc( " )" );
+            printdoc( " \\right)" );
             return Success_Diff;
 
         default:
